@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C — Deep Dive (Basics → OS Internals) · Study Notes</title>
+<style>
+  :root{
+    --bg:#0b0f17; --bg2:#111826; --card:#141d2e; --card2:#172238;
+    --ink:#e7eefc; --muted:#9fb0cc; --line:#243450;
+    --accent:#37e0a6; --accent2:#5aa9ff; --warn:#ffd166; --red:#ff6b81;
+    --mono:"Cascadia Code","Fira Code",Consolas,monospace;
+    --sans:"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0f17,#0d1322 60%,#0b0f17);
+    color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:16px}
+  a{color:var(--accent2)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 90px}
+  header.top{padding:34px 26px;border-radius:18px;
+    background:radial-gradient(900px 300px at 10% -20%,rgba(55,224,166,.18),transparent),
+               radial-gradient(700px 300px at 110% 0%,rgba(90,169,255,.18),transparent),var(--card);
+    border:1px solid var(--line);margin-bottom:22px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+  h1{margin:.25em 0 .15em;font-size:30px;line-height:1.2}
+  .sub{color:var(--muted);font-size:15px}
+  .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
+  .chip b{color:var(--accent)}
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(11,15,23,.82);
+    backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;
+    padding:10px 12px;margin-bottom:24px;display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto}
+  nav.toc a{font-size:12.5px;text-decoration:none;color:var(--muted);
+    padding:6px 10px;border-radius:8px;border:1px solid transparent}
+  nav.toc a:hover{color:var(--ink);border-color:var(--line);background:var(--bg2)}
+  section{margin:30px 0}
+  h2{font-size:22px;border-left:4px solid var(--accent);padding-left:12px;margin-bottom:6px}
+  .lead{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}.wrap{padding:18px 14px 80px}}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+  details[open]{border-color:var(--accent)}
+  summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+  summary::-webkit-details-marker{display:none}
+  summary:hover{background:var(--card2)}
+  .qid{font-family:var(--mono);color:var(--accent);flex:0 0 auto;min-width:42px}
+  .qtext{color:var(--ink);font-weight:600}
+  .ans{padding:2px 18px 18px 18px;border-top:1px dashed var(--line);color:var(--ink)}
+  .ans p{margin:10px 0}
+  .ans ul,.ans ol{margin:8px 0 8px 2px;padding-left:20px}
+  .ans li{margin:4px 0}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:6px;
+    border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
+  .tag.sec{color:var(--red);border-color:rgba(255,107,129,.4)}
+  .tag.os{color:var(--accent2);border-color:rgba(90,169,255,.4)}
+  .tag.gotcha{color:var(--warn);border-color:rgba(255,209,102,.4)}
+  .f{font-family:var(--mono);background:var(--bg2);border:1px solid var(--line);white-space:pre;
+    border-radius:8px;padding:10px 12px;margin:10px 0;color:var(--ink);overflow-x:auto;font-size:13.5px}
+  .key{background:linear-gradient(0deg,rgba(55,224,166,.08),transparent);border-left:3px solid var(--accent);
+    padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;color:var(--ink)}
+  .key b{color:var(--accent)}
+  .sec-note{background:rgba(255,107,129,.07);border-left:3px solid var(--red);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+  .sec-note b{color:var(--red)}
+  code{font-family:var(--mono);background:var(--bg2);padding:1px 6px;border-radius:5px;font-size:.92em;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);color:var(--accent);font-family:var(--mono);font-size:12px;letter-spacing:.5px}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .small{font-size:13px;color:var(--muted)}
+  .ok{color:var(--accent)} .blue{color:var(--accent2)} .y{color:var(--warn)} .r{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="kicker">C Language · Deep Dive</div>
+  <h1>C — From "Just Learned Basics" to OS Internals</h1>
+  <p class="sub">Your college syllabus covers syntax. This covers <b>why the OS cares</b> — memory, the call stack, the compiler pipeline, and the bugs that turn into real vulnerabilities. Built for the Red Team / AI Security track.</p>
+  <div class="meta">
+    <span class="chip">Basics: <b>kept short</b></span>
+    <span class="chip">Depth target: <b>OS internals</b></span>
+    <span class="chip"><b class="r">18</b> sections</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#s0">0. Libraries</a><a href="#s1">1. Pipeline</a><a href="#s2">2. Memory layout</a>
+  <a href="#s3">3. Pointers</a><a href="#s4">4. Arrays/strings</a><a href="#s5">5. Structs/padding</a>
+  <a href="#s6">6. Storage classes</a><a href="#s7">7. Dynamic memory</a><a href="#s8">8. Call stack</a>
+  <a href="#s9">9. Preprocessor</a><a href="#s10">10. Multi-file/libs</a><a href="#s11">11. File I/O</a>
+  <a href="#s12">12. Bit ops</a><a href="#s13">13. Syscalls</a><a href="#s14">14. Virtual memory</a>
+  <a href="#s15">15. Concurrency</a><a href="#s16">16. Security bugs</a><a href="#s17">17. UB & gotchas</a>
+  <a href="#s18">18. Tools</a>
+</nav>
+
+<section id="s0">
+<h2>0 · Which libraries to actually use (and why)</h2>
+<p class="lead">Your "what libraries should I use" question — answered for C specifically.</p>
+<div class="card">
+<p><b>Rule for this subject:</b> since your goal is OS-level understanding (not shipping an app), prefer the <b>thinnest</b> wrapper around the OS, not the most convenient one.</p>
+<table>
+<tr><th>Library</th><th>Use it for</th><th>Why (not something heavier)</th></tr>
+<tr><td><code>&lt;stdio.h&gt;</code></td><td>buffered I/O, <code>printf</code>/<code>scanf</code></td><td>Standard, but learn it's a <i>wrapper</i> over raw <code>write()</code> — see §11</td></tr>
+<tr><td><code>&lt;stdlib.h&gt;</code></td><td><code>malloc/free</code>, <code>exit</code>, conversions</td><td>This is the heap API you must understand at the byte level, not just call</td></tr>
+<tr><td><code>&lt;string.h&gt;</code></td><td><code>strcpy/memcpy/strlen</code></td><td>Also the source of most classic buffer-overflow bugs — learn the unsafe ones on purpose</td></tr>
+<tr><td><code>&lt;unistd.h&gt;</code> (POSIX)</td><td><code>fork</code>, <code>read</code>, <code>write</code>, <code>exec</code></td><td>This is the <i>actual</i> Linux syscall layer — closest you get to "talking to the kernel" in plain C</td></tr>
+<tr><td><code>&lt;pthread.h&gt;</code></td><td>threads, mutexes</td><td>Teaches you OS scheduling/concurrency concepts directly, not through an abstraction</td></tr>
+<tr><td><code>&lt;sys/socket.h&gt;</code></td><td>raw sockets</td><td>Directly relevant to your networking/cybersecurity track</td></tr>
+</table>
+<div class="key">Avoid reaching for big helper libraries (e.g. GLib) while learning — they hide exactly the memory/pointer behavior you're trying to build intuition for. Use them later, once the fundamentals are automatic.</div>
+</div>
+</section>
+
+<section id="s1">
+<h2>1 · The Compilation Pipeline</h2>
+<p class="lead">College usually says "compile it" and skips this. This is what <code>gcc file.c -o file</code> actually does in 4 stages.</p>
+
+<details open>
+<summary><span class="qid">1.1</span><span class="qtext">The 4 stages</span></summary>
+<div class="ans">
+<table>
+<tr><th>Stage</th><th>Tool</th><th>Input → Output</th><th>What happens</th></tr>
+<tr><td>Preprocessing</td><td><code>cpp</code></td><td>.c → .i</td><td>Expands <code>#include</code>, <code>#define</code>, strips comments — pure text substitution, no C knowledge needed</td></tr>
+<tr><td>Compilation</td><td><code>cc1</code></td><td>.i → .s</td><td>Parses C, type-checks, optimizes, emits <b>assembly</b> for your CPU's architecture</td></tr>
+<tr><td>Assembly</td><td><code>as</code></td><td>.s → .o</td><td>Converts assembly to machine code, wrapped in an <b>object file</b> (ELF on Linux, PE-COFF on Windows, Mach-O on macOS)</td></tr>
+<tr><td>Linking</td><td><code>ld</code></td><td>.o (+ libs) → executable</td><td>Resolves symbol references across files/libraries, lays out final addresses</td></tr>
+</table>
+<div class="f">gcc -E file.c -o file.i   # stop after preprocessing
+gcc -S file.i -o file.s   # stop after compilation, see asm
+gcc -c file.s -o file.o   # stop after assembly
+gcc file.o -o file        # link into executable</div>
+<p>Try this on a "hello world" — read the generated <code>.s</code> file once. Demystifies the language instantly.</p>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">1.2</span><span class="qtext">Object files & ELF <span class="tag os">OS</span></span></summary>
+<div class="ans">
+<p>An object file isn't just machine code — it's a structured container with sections:</p>
+<ul>
+<li><code>.text</code> — your compiled instructions (read-only, executable)</li>
+<li><code>.data</code> — initialized global/static variables</li>
+<li><code>.bss</code> — uninitialized globals/statics (zero-filled at load, takes no disk space)</li>
+<li><code>.rodata</code> — string literals, <code>const</code> globals</li>
+<li>symbol table — names + addresses, used by the linker to resolve cross-file references</li>
+</ul>
+<div class="key">This is the same section layout the <b>loader</b> reads when the OS turns your executable into a running process (§14). Understanding ELF sections now is half of understanding process memory later.</div>
+</div>
+</details>
+</section>
+
+<section id="s2">
+<h2>2 · Memory Layout of a Running Program</h2>
+<div class="card">
+<p>Every running C program's address space looks like this (low → high addresses):</p>
+<div class="f">High addr  +----------------------------------+
+           |  Command-line args, env vars     |
+           +----------------------------------+
+           |  Stack   (grows down)            |  <- local vars, return addrs
+           +----------------------------------+
+           |            free space            |
+           +----------------------------------+
+           |  Heap    (grows up)              |  <- malloc()
+           +----------------------------------+
+           |  BSS     (uninit globals/static) |
+           +----------------------------------+
+           |  Data    (init globals/static)   |
+           +----------------------------------+
+           |  Text    (your code, read-only)  |
+Low addr   +----------------------------------+</div>
+</div>
+<details>
+<summary><span class="qid">2.1</span><span class="qtext">Why does this layout matter for security? <span class="tag sec">SEC</span></span></summary>
+<div class="ans">
+<p>Stack and heap growing <i>toward each other</i> is exactly why buffer overflows are dangerous — overflow a stack buffer and you overwrite the <b>return address</b> sitting right next to it (see §16). This single diagram is the foundation of stack-based exploitation, which is core Red Team knowledge.</p>
+</div>
+</details>
+<details>
+<summary><span class="qid">2.2</span><span class="qtext">sizeof, endianness</span></summary>
+<div class="ans">
+<p><code>sizeof</code> is resolved at compile time (mostly) — it's not a function call, it's an operator. <code>int</code> is commonly 4 bytes, but it's <b>not guaranteed by the standard</b> — only <code>&gt;= sizeof(short)</code> is guaranteed. Always verify with <code>sizeof</code>, never assume.</p>
+<p><b>Endianness:</b> x86/x64 is little-endian — the least significant byte is stored at the lowest address. This matters when you read raw memory in a debugger, or when parsing network protocols (network byte order is big-endian — hence <code>htons()</code>/<code>ntohs()</code>).</p>
+</div>
+</details>
+</section>
+
+<section id="s3">
+<h2>3 · Pointers — The Real Depth</h2>
+<details open>
+<summary><span class="qid">3.1</span><span class="qtext">A pointer is just a number</span></summary>
+<div class="ans">
+<p>A pointer holds a memory address. That's it. <code>int *p</code> means "p holds an address, and when you dereference it, treat the 4 bytes there as an int." The type is metadata for the <i>compiler</i>, not something stored at runtime.</p>
+<div class="f">int x = 10;
+int *p = &x;        // p holds x's address
+printf("%p\n", p);  // prints the address itself
+printf("%d\n", *p); // dereference: read the int stored there</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">3.2</span><span class="qtext">Pointer arithmetic — scales by type size</span></summary>
+<div class="ans">
+<p><code>p + 1</code> doesn't add 1 byte — it adds <code>sizeof(*p)</code> bytes. This is why arrays and pointers feel interchangeable.</p>
+<div class="f">int arr[5];
+int *p = arr;
+p + 1;        // moves 4 bytes forward (sizeof(int)), not 1 byte
+(char*)p + 1; // THIS moves exactly 1 byte - cast changes the stride</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">3.3</span><span class="qtext">Function pointers</span></summary>
+<div class="ans">
+<p>Functions live in <code>.text</code> and have addresses too. A function pointer lets you store/pass/call a function indirectly — this is how callbacks, qsort comparators, and (at the OS level) interrupt/syscall dispatch tables work.</p>
+<div class="f">int add(int a, int b){ return a+b; }
+int (*fp)(int,int) = add;
+fp(2,3);   // calls add(2,3) indirectly</div>
+<div class="key">Virtual function tables in C++ (see the C++ notes), and the kernel's syscall table, are literally arrays of function pointers. This concept scales up directly.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">3.4</span><span class="qtext">Double pointers, pointer-to-pointer</span></summary>
+<div class="ans">
+<p><code>int **pp</code> holds the address of a variable that itself holds an address. Common uses: modifying a pointer inside a function (pass by reference to a pointer), 2D dynamic arrays, <code>argv</code> in <code>main(int argc, char **argv)</code>.</p>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">3.5</span><span class="qtext">void* and generic pointers</span></summary>
+<div class="ans">
+<p><code>void*</code> has no type info — can't be dereferenced directly, must be cast first. Used for generic APIs: <code>malloc</code> returns <code>void*</code>, <code>memcpy</code> takes <code>void*</code> args. This is C's (limited) version of generics.</p>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">3.6</span><span class="qtext">Pointers vs arrays — the "decay" trap <span class="tag gotcha">GOTCHA</span></span></summary>
+<div class="ans">
+<p>An array name decays to a pointer to its first element <i>when passed to a function</i> — meaning <code>sizeof(arr)</code> inside that function gives you the pointer size (8 bytes on 64-bit), not the array size. This is one of the most common C bugs.</p>
+<div class="f">void f(int arr[10]) {
+    sizeof(arr); // = 8 (it's really int*), NOT 40!
+}
+int main(){
+    int arr[10];
+    sizeof(arr); // = 40, correct, because here it's still an array
+}</div>
+</div>
+</details>
+</section>
+
+<section id="s4">
+<h2>4 · Arrays & Strings</h2>
+<details open>
+<summary><span class="qid">4.1</span><span class="qtext">Where string literals live</span></summary>
+<div class="ans">
+<p><code>"hello"</code> is stored in <code>.rodata</code> (read-only). <code>char *p = "hello"; p[0]='H';</code> is <b>undefined behavior</b> — may crash, may silently corrupt, depends on the platform. <code>char arr[] = "hello";</code> copies it into a writable stack array instead — that one's safe to mutate.</p>
+</div>
+</details>
+<details>
+<summary><span class="qid">4.2</span><span class="qtext">Off-by-one / missing null terminator <span class="tag sec">SEC</span></span></summary>
+<div class="ans">
+<p>C strings are just <code>char</code> arrays ending in <code>\0</code>. There's no length tracked anywhere — every string function scans until it hits a null byte. Forget the terminator, or overflow past the buffer, and every string function (strlen, strcpy, printf %s) will read/write past your intended memory. This single design decision is the root cause of an enormous fraction of historical C vulnerabilities.</p>
+</div>
+</details>
+</section>
+
+<section id="s5">
+<h2>5 · Structs, Unions, Padding & Alignment</h2>
+<details open>
+<summary><span class="qid">5.1</span><span class="qtext">Why struct size isn't just the sum of fields <span class="tag os">OS</span></span></summary>
+<div class="ans">
+<p>The compiler inserts padding so each field starts at an address aligned to its own size (CPUs read misaligned memory slower, or not at all on some architectures).</p>
+<div class="f">struct A { char c; int i; };
+// expect 1+4=5 bytes, actually 8 bytes:
+// [c][pad][pad][pad][i][i][i][i]
+
+struct B { int i; char c; };
+// 8 bytes too - trailing pad so arrays of B stay aligned</div>
+<p><b>Reorder fields largest to smallest</b> to minimize padding — relevant when you care about memory-tight structures (embedded, kernel code, packet headers).</p>
+</div>
+</details>
+<details>
+<summary><span class="qid">5.2</span><span class="qtext">Union — same memory, different views</span></summary>
+<div class="ans">
+<p>All members of a union share the <b>same memory address</b> — size is the size of the largest member. Used for type-punning (reading the same bytes as different types) — common in network packet parsing and low-level reverse engineering.</p>
+</div>
+</details>
+<details>
+<summary><span class="qid">5.3</span><span class="qtext">#pragma pack / __attribute__((packed))</span></summary>
+<div class="ans">
+<p>Forces the compiler to skip padding — needed when your struct must exactly match an external binary format (file headers, network packets, hardware registers). Trade-off: slower unaligned access on some CPUs.</p>
+</div>
+</details>
+</section>
+
+<section id="s6">
+<h2>6 · Storage Classes, Scope & Linkage</h2>
+<table>
+<tr><th>Keyword</th><th>Lifetime</th><th>Visibility (linkage)</th><th>Lives in</th></tr>
+<tr><td><code>auto</code> (default for locals)</td><td>function call</td><td>local only</td><td>stack</td></tr>
+<tr><td><code>static</code> (local var)</td><td>whole program</td><td>local only</td><td>data/bss</td></tr>
+<tr><td><code>static</code> (global/function)</td><td>whole program</td><td><b>file-only</b> (internal linkage)</td><td>data/bss/text</td></tr>
+<tr><td><code>extern</code></td><td>whole program</td><td>cross-file (external linkage)</td><td>data/bss</td></tr>
+<tr><td><code>register</code></td><td>function call</td><td>local only</td><td>hint to keep in CPU register (compiler may ignore)</td></tr>
+<tr><td><code>volatile</code></td><td>—</td><td>—</td><td>tells compiler "don't optimize away reads/writes" — used for hardware registers, signal handlers</td></tr>
+</table>
+<div class="key">A <code>static</code> local variable keeps its value across function calls — it's allocated once in .data/.bss, not re-created on the stack each call. Classic "counter that remembers state" trick, and a common viva question.</div>
+</section>
+
+<section id="s7">
+<h2>7 · Dynamic Memory — The Heap, For Real</h2>
+<details open>
+<summary><span class="qid">7.1</span><span class="qtext">What malloc actually does <span class="tag os">OS</span></span></summary>
+<div class="ans">
+<p><code>malloc</code> is a library function, <b>not</b> a syscall. It manages a heap region it requests from the OS via <code>brk()</code>/<code>sbrk()</code> (extending the heap) or <code>mmap()</code> (for large allocations), then carves that region into chunks itself, tracking free/used chunks internally (allocator metadata before each chunk). This is why <code>malloc</code> can be fast — it doesn't ask the kernel every single call.</p>
+<div class="f">malloc(n)  -> library finds/creates a free chunk >= n, returns pointer past its header
+free(p)    -> library marks chunk free, may merge neighbors, rarely returns memory to OS immediately</div>
+</div>
+</details>
+<details>
+<summary><span class="qid">7.2</span><span class="qtext">calloc vs malloc vs realloc</span></summary>
+<div class="ans">
+<ul>
+<li><code>malloc(n)</code> — uninitialized memory (garbage values)</li>
+<li><code>calloc(n, size)</code> — zero-initialized, and checks for multiplication overflow internally (safer for n*size)</li>
+<li><code>realloc(p, newsize)</code> — may return a <i>different</i> address if it has to move the block; always reassign: <code>p = realloc(p, n);</code></li>
+</ul>
+</div>
+</details>
+<details>
+<summary><span class="qid">7.3</span><span class="qtext">The classic heap bugs <span class="tag sec">SEC</span></span></summary>
+<div class="ans">
+<table>
+<tr><th>Bug</th><th>What happens</th><th>Why it's exploitable</th></tr>
+<tr><td>Memory leak</td><td>forget to <code>free()</code></td><td>Not a vuln itself, but DoS via resource exhaustion</td></tr>
+<tr><td>Dangling pointer / use-after-free</td><td>use memory after <code>free()</code></td><td>Allocator may reuse that memory for something else — attacker can groom the heap to control what lands there</td></tr>
+<tr><td>Double free</td><td>call <code>free()</code> twice on same pointer</td><td>Corrupts allocator's internal free-list metadata — classic heap exploitation primitive</td></tr>
+<tr><td>Heap overflow</td><td>write past an allocated chunk's bounds</td><td>Overwrites adjacent chunk's metadata or data — used to hijack allocator state</td></tr>
+</table>
+<div class="sec-note"><b>Why this matters for you:</b> heap exploitation (UAF, double-free, heap overflow) is a real OSCP/CTF category. Understanding <i>why</i> malloc's internal bookkeeping makes these dangerous — not just "don't do it" — is what separates memorizing a rule from actually understanding the exploit primitive.</div>
+</div>
+</details>
+</section>
+
+<section id="s8">
+<h2>8 · Functions & The Call Stack</h2>
+<details open>
+<summary><span class="qid">8.1</span><span class="qtext">Anatomy of a stack frame <span class="tag os">OS</span></span></summary>
+<div class="ans">
+<p>Every function call pushes a new <b>stack frame</b> containing: arguments, the return address (where to resume the caller), saved registers, and local variables. On x86-64, the frame is tracked via the base pointer (<code>rbp</code>) and stack pointer (<code>rsp</code>).</p>
+<div class="f">High addr  +----------------------+
+           |  caller's frame      |
+           +----------------------+
+           |  return address      |  <- overwriting THIS is a stack overflow's goal
+           +----------------------+
+           |  saved rbp           |
+           +----------------------+
+           |  local vars/buffers  |  <- overflow starts here, grows up into the above
+Low addr   +----------------------+</div>
+<div class="key">This is <i>the</i> diagram behind stack-based buffer overflow exploitation (§16) — a local buffer overflow writes upward past its bounds straight into the saved return address.</div>
+</div>
+</details>
+<details>
+<summary><span class="qid">8.2</span><span class="qtext">Recursion & stack overflow</span></summary>
+<div class="ans">
+<p>Each recursive call adds a frame. Uncontrolled recursion exhausts the stack region → "stack overflow" crash (segfault), distinct from the security term "buffer overflow" though related in mechanism (both involve writing past stack bounds).</p>
+</div>
+</details>
+<details>
+<summary><span class="qid">8.3</span><span class="qtext">Calling conventions (brief)</span></summary>
+<div class="ans">
+<p>Defines how args are passed (registers vs stack) and who cleans up the stack after the call. On Linux x86-64 (System V ABI), the first 6 integer args go in registers (<code>rdi, rsi, rdx, rcx, r8, r9</code>), rest on the stack. You don't need to memorize this — just know it exists, because debuggers/disassemblers (gdb, Ghidra) show you exactly this when reverse engineering.</p>
+</div>
+</details>
+</section>
+
+<section id="s9">
+<h2>9 · The Preprocessor</h2>
+<details open>
+<summary><span class="qid">9.1</span><span class="qtext">Macros vs functions</span></summary>
+<div class="ans">
+<p>Macros are pure text substitution before compilation — no type checking, no scoping. Always parenthesize macro args and the whole expression to avoid precedence bugs:</p>
+<div class="f">#define SQUARE(x) ((x)*(x))   // correct
+#define BAD_SQUARE(x) x*x      // BAD: BAD_SQUARE(1+2) -> 1+2*1+2 = 5, not 9</div>
+</div>
+</details>
+<details>
+<summary><span class="qid">9.2</span><span class="qtext">Include guards vs #pragma once</span></summary>
+<div class="ans">
+<div class="f">#ifndef MYHEADER_H
+#define MYHEADER_H
+// declarations
+#endif</div>
+<p>Prevents a header from being included twice in one translation unit (which would cause "redefinition" errors). <code>#pragma once</code> does the same thing, less portably but more concisely — fine to use in practice.</p>
+</div>
+</details>
+</section>
+
+<section id="s10">
+<h2>10 · Multi-file Programs, Headers, Linking & Libraries</h2>
+<details open>
+<summary><span class="qid">10.1</span><span class="qtext">Declaration vs definition</span></summary>
+<div class="ans">
+<p>Headers contain <b>declarations</b> (promises: "this exists, here's its signature") via <code>extern</code>. Exactly one <code>.c</code> file contains the <b>definition</b> (the actual storage/body). The linker matches declarations to definitions across object files — this is exactly what stage 4 of §1 does.</p>
+</div>
+</details>
+<details>
+<summary><span class="qid">10.2</span><span class="qtext">Static vs shared libraries <span class="tag os">OS</span></span></summary>
+<div class="ans">
+<table>
+<tr><th></th><th>Static (.a / .lib)</th><th>Shared (.so / .dll)</th></tr>
+<tr><td>When linked</td><td>at compile time — copied into your binary</td><td>at <b>runtime</b>, by the OS loader/dynamic linker</td></tr>
+<tr><td>Binary size</td><td>larger</td><td>smaller</td></tr>
+<tr><td>Updates</td><td>must recompile to update the lib</td><td>swap the .so/.dll, no recompile needed</td></tr>
+<tr><td>Memory</td><td>each process gets its own copy</td><td>OS can share one copy in memory across processes</td></tr>
+</table>
+<p>This is also why DLL/shared-library hijacking is a real attack technique — the dynamic linker searches a defined path order at runtime, and planting a malicious library earlier in that path can get it loaded instead.</p>
+</div>
+</details>
+<details>
+<summary><span class="qid">10.3</span><span class="qtext">Makefiles (minimum you need)</span></summary>
+<div class="ans">
+<div class="f">CC = gcc
+CFLAGS = -Wall -Wextra -g
+
+main: main.o util.o
+	$(CC) main.o util.o -o main
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $&lt; -o $@
+
+clean:
+	rm -f *.o main</div>
+</div>
+</details>
+</section>
+
+<section id="s11">
+<h2>11 · File I/O — stdio vs syscalls</h2>
+<details open>
+<summary><span class="qid">11.1</span><span class="qtext">fopen/fread vs open/read — buffered vs raw <span class="tag os">OS</span></span></summary>
+<div class="ans">
+<p><code>fopen</code>/<code>fread</code>/<code>fprintf</code> (stdio.h) are <b>buffered</b> — they batch small writes/reads into fewer actual syscalls for performance, using a <code>FILE*</code> structure. <code>open</code>/<code>read</code>/<code>write</code> (unistd.h) are the <b>raw syscalls</b> — every call crosses into the kernel immediately, operating on integer file descriptors.</p>
+<table>
+<tr><th></th><th>stdio (FILE*)</th><th>POSIX (file descriptor)</th></tr>
+<tr><td>Buffering</td><td>yes, automatic</td><td>no, you control every call</td></tr>
+<tr><td>Portability</td><td>fully portable (C standard)</td><td>POSIX-only (Linux/macOS, not raw on Windows)</td></tr>
+<tr><td>Use when</td><td>normal file I/O</td><td>need precise control, or low-level/security tooling</td></tr>
+</table>
+<div class="key">Every <code>FILE*</code> wraps a file descriptor underneath. stdin/stdout/stderr are fds 0/1/2 — this is the same fd concept the OS uses for pipes, sockets, and devices. One number, many uses — core Unix idea.</div>
+</div>
+</details>
+</section>
+
+<section id="s12">
+<h2>12 · Bit Manipulation</h2>
+<table>
+<tr><th>Op</th><th>Symbol</th><th>Common use</th></tr>
+<tr><td>AND</td><td><code>&amp;</code></td><td>masking bits (check/clear specific bits)</td></tr>
+<tr><td>OR</td><td><code>|</code></td><td>setting bits</td></tr>
+<tr><td>XOR</td><td><code>^</code></td><td>toggling bits, simple checksums/obfuscation</td></tr>
+<tr><td>NOT</td><td><code>~</code></td><td>inverting all bits (building masks)</td></tr>
+<tr><td>Shift</td><td><code>&lt;&lt; &gt;&gt;</code></td><td>multiply/divide by powers of 2, packing flags</td></tr>
+</table>
+<div class="f">flags |= (1 &lt;&lt; 3);      // set bit 3
+flags &= ~(1 &lt;&lt; 3);     // clear bit 3
+flags ^= (1 &lt;&lt; 3);      // toggle bit 3
+if (flags & (1 &lt;&lt; 3)) { } // test bit 3</div>
+<div class="key">Bitfields in structs (<code>unsigned a:3;</code>) pack multiple small values into one word — used in protocol headers, permission flags, and hardware register definitions. Directly relevant when you start parsing packet captures.</div>
+</section>
+
+<section id="s13">
+<h2>13 · System Calls vs Library Calls</h2>
+<details open>
+<summary><span class="qid">13.1</span><span class="qtext">The boundary between your code and the kernel <span class="tag os">OS</span></span></summary>
+<div class="ans">
+<p>A <b>library call</b> (e.g. <code>strlen</code>, <code>malloc</code>) runs entirely in your process's own memory/CPU mode — no kernel involved. A <b>system call</b> (e.g. <code>read</code>, <code>write</code>, <code>fork</code>, <code>open</code>) crosses into kernel mode via a trap/interrupt instruction, because only the kernel can touch hardware, other processes' memory, or the filesystem directly.</p>
+<div class="f">Your code -> libc wrapper (e.g. read()) -> syscall instruction (trap)
+-> CPU switches to kernel mode -> kernel handles request -> returns to user mode</div>
+<p>This user-mode/kernel-mode boundary is the single most important concept connecting C to your OS course. <code>strace</code> (Linux) shows you exactly which syscalls any program makes — run it on a hello-world binary once, it's eye-opening.</p>
+</div>
+</details>
+</section>
+
+<section id="s14">
+<h2>14 · Virtual Memory & Process Address Space</h2>
+<details open>
+<summary><span class="qid">14.1</span><span class="qtext">Why every process "sees" its own full address space <span class="tag os">OS</span></span></summary>
+<div class="ans">
+<p>The memory layout in §2 is <b>virtual</b>, not physical. The OS + MMU (memory management unit) maps each process's virtual addresses to real physical RAM pages via page tables — invisibly to your program. This is why two programs can both think their heap starts "around here" without actually colliding in real RAM, and why one process can't read another's memory by just guessing addresses.</p>
+<ul>
+<li><b>Paging:</b> physical RAM is split into fixed-size pages (commonly 4KB); virtual addresses are translated page-by-page</li>
+<li><b>Page fault:</b> accessing a virtual address not currently mapped to physical RAM — the OS either loads it (from swap/disk) or kills the process (segfault, if the address was never valid)</li>
+<li><b>Segfault</b> is literally "you tried to access memory you have no valid mapping for" — null pointer deref, use-after-free, stack overflow all end here</li>
+</ul>
+</div>
+</details>
+</section>
+
+<section id="s15">
+<h2>15 · Concurrency Basics (pthreads)</h2>
+<details open>
+<summary><span class="qid">15.1</span><span class="qtext">Threads share the heap, not the stack</span></summary>
+<div class="ans">
+<p>Each thread in a process gets its <b>own stack</b> but shares the same heap, globals, and code. This is exactly why race conditions happen on shared/global/heap data, not on purely local stack variables.</p>
+</div>
+</details>
+<details>
+<summary><span class="qid">15.2</span><span class="qtext">Race conditions & mutexes</span></summary>
+<div class="ans">
+<p>A race condition occurs when two threads access shared memory without coordination and the outcome depends on timing. A <code>pthread_mutex_t</code> forces mutual exclusion — only one thread holds the lock at a time. TOCTOU (time-of-check to time-of-use) bugs — a security-relevant race condition class — come directly from this concept.</p>
+</div>
+</details>
+</section>
+
+<section id="s16">
+<h2>16 · Security-Critical Bugs in C <span class="tag sec">SEC</span></h2>
+<details open>
+<summary><span class="qid">16.1</span><span class="qtext">Stack buffer overflow</span></summary>
+<div class="ans">
+<p>Writing past a stack buffer's bounds (e.g. <code>gets()</code>, unchecked <code>strcpy</code>) overwrites adjacent stack memory — including, if the buffer is large enough, the saved return address (§8.1). Classic exploitation redirects execution by overwriting that return address with an attacker-controlled value. This is the foundational primitive behind most "smashing the stack" exploitation — and exactly why <code>gets()</code> is banned in modern code and <code>strcpy</code> is discouraged in favor of <code>strncpy</code>/bounds-checked alternatives.</p>
+</div>
+</details>
+<details>
+<summary><span class="qid">16.2</span><span class="qtext">Format string vulnerabilities</span></summary>
+<div class="ans">
+<div class="f">printf(user_input);        // VULNERABLE
+printf("%s", user_input);  // safe</div>
+<p>If attacker-controlled input is passed as the <i>format string</i> itself (not as an argument), they control how <code>printf</code> reads the stack — <code>%x</code> leaks stack memory, <code>%n</code> (where supported) writes to memory. Never pass user input as a format string, full stop.</p>
+</div>
+</details>
+<details>
+<summary><span class="qid">16.3</span><span class="qtext">Integer overflow</span></summary>
+<div class="ans">
+<p>Signed integer overflow is undefined behavior in C; unsigned wraps predictably (mod 2^n). A classic bug: <code>malloc(n * size)</code> where the multiplication overflows, allocating far less memory than expected, then writing past it. This is exactly why <code>calloc</code> checks the multiplication internally and plain <code>malloc</code> doesn't.</p>
+</div>
+</details>
+<details>
+<summary><span class="qid">16.4</span><span class="qtext">Defensive mitigations worth knowing by name</span></summary>
+<div class="ans">
+<ul>
+<li><b>Stack canaries</b> — a random value placed before the return address; corrupted on overflow, checked before the function returns</li>
+<li><b>ASLR</b> (Address Space Layout Randomization) — randomizes where stack/heap/libraries load each run, makes hardcoded exploit addresses unreliable</li>
+<li><b>NX/DEP</b> (non-executable stack) — marks stack/heap memory as non-executable, blocking classic shellcode-on-the-stack injection</li>
+<li><b>ASan</b> (AddressSanitizer) — compiler instrumentation that catches overflows/UAF at runtime during testing, not in production</li>
+</ul>
+<div class="key">You don't need to bypass these yet — just recognize the names. They're the reason modern exploitation needs chained techniques (ROP, etc.) instead of the simple 1990s-style overflow.</div>
+</div>
+</details>
+</section>
+
+<section id="s17">
+<h2>17 · Undefined Behavior & Common Gotchas <span class="tag gotcha">GOTCHA</span></h2>
+<table>
+<tr><th>Gotcha</th><th>Example</th><th>Fix</th></tr>
+<tr><td>Uninitialized local var</td><td><code>int x; printf("%d",x);</code></td><td>always initialize — value is garbage, not 0</td></tr>
+<tr><td>Comparing signed/unsigned</td><td><code>int i=-1; unsigned u=1; i &lt; u</code> → false!</td><td>-1 gets converted to a huge unsigned value first</td></tr>
+<tr><td>Array out-of-bounds</td><td>no bounds checking in C, ever</td><td>track lengths yourself, use tools (ASan/valgrind)</td></tr>
+<tr><td>Returning pointer to local var</td><td><code>int* f(){ int x=5; return &x; }</code></td><td>x's stack frame is gone after return — dangling pointer</td></tr>
+<tr><td>Forgetting <code>break</code> in switch</td><td>falls through to next case</td><td>intentional fallthrough should be commented</td></tr>
+<tr><td>= vs ==</td><td><code>if (x = 5)</code> always true, assigns!</td><td>compile with <code>-Wall</code>, it warns you</td></tr>
+</table>
+</section>
+
+<section id="s18">
+<h2>18 · Debugging & Analysis Tools</h2>
+<table>
+<tr><th>Tool</th><th>What it's for</th></tr>
+<tr><td><code>gdb</code></td><td>step through execution, inspect registers/stack/memory live — essential for both debugging and reverse engineering</td></tr>
+<tr><td><code>valgrind</code></td><td>detects memory leaks, use-after-free, invalid reads/writes at runtime</td></tr>
+<tr><td><code>-fsanitize=address</code> (ASan)</td><td>compiler flag, catches heap/stack overflows and UAF fast, with clear error output</td></tr>
+<tr><td><code>strace</code> (Linux)</td><td>traces every syscall your program makes — best way to <i>see</i> §13 happen live</td></tr>
+<tr><td><code>objdump -d</code></td><td>disassemble a binary back to assembly — pairs with §1's pipeline understanding</td></tr>
+</table>
+<div class="key">Compile everything with <code>-Wall -Wextra -g -fsanitize=address</code> while learning. The warnings and sanitizer catch a huge fraction of the bugs in §16/§17 before you even run the program.</div>
+</section>
+
+<footer>
+Built for: limited college C syllabus -> real OS/security depth · part of <code>RoadMap/subject-notes</code> · pairs with the Python notes and the C++ notes.
+</footer>
+</div>
+</body>
+</html>

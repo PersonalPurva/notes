@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ — Deep Dive (Basics → Internals) · Study Notes</title>
+<style>
+  :root{
+    --bg:#0b0f17; --bg2:#111826; --card:#141d2e; --card2:#172238;
+    --ink:#e7eefc; --muted:#9fb0cc; --line:#243450;
+    --accent:#9b8cff; --accent2:#5aa9ff; --warn:#ffd166; --red:#ff6b81; --green:#37e0a6;
+    --mono:"Cascadia Code","Fira Code",Consolas,monospace;
+    --sans:"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0f17,#0d1322 60%,#0b0f17);
+    color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:16px}
+  a{color:var(--accent2)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 90px}
+  header.top{padding:34px 26px;border-radius:18px;
+    background:radial-gradient(900px 300px at 10% -20%,rgba(155,140,255,.18),transparent),
+               radial-gradient(700px 300px at 110% 0%,rgba(90,169,255,.18),transparent),var(--card);
+    border:1px solid var(--line);margin-bottom:22px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+  h1{margin:.25em 0 .15em;font-size:30px;line-height:1.2}
+  .sub{color:var(--muted);font-size:15px}
+  .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
+  .chip b{color:var(--accent)}
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(11,15,23,.82);
+    backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;
+    padding:10px 12px;margin-bottom:24px;display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto}
+  nav.toc a{font-size:12.5px;text-decoration:none;color:var(--muted);
+    padding:6px 10px;border-radius:8px;border:1px solid transparent}
+  nav.toc a:hover{color:var(--ink);border-color:var(--line);background:var(--bg2)}
+  section{margin:30px 0}
+  h2{font-size:22px;border-left:4px solid var(--accent);padding-left:12px;margin-bottom:6px}
+  .lead{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+  details[open]{border-color:var(--accent)}
+  summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+  summary::-webkit-details-marker{display:none}
+  summary:hover{background:var(--card2)}
+  .qid{font-family:var(--mono);color:var(--accent);flex:0 0 auto;min-width:42px}
+  .qtext{color:var(--ink);font-weight:600}
+  .ans{padding:2px 18px 18px 18px;border-top:1px dashed var(--line);color:var(--ink)}
+  .ans p{margin:10px 0}
+  .ans ul,.ans ol{margin:8px 0 8px 2px;padding-left:20px}
+  .ans li{margin:4px 0}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:6px;
+    border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
+  .tag.sec{color:var(--red);border-color:rgba(255,107,129,.4)}
+  .tag.os{color:var(--accent2);border-color:rgba(90,169,255,.4)}
+  .tag.gotcha{color:var(--warn);border-color:rgba(255,209,102,.4)}
+  .tag.modern{color:var(--green);border-color:rgba(55,224,166,.4)}
+  .f{font-family:var(--mono);background:var(--bg2);border:1px solid var(--line);white-space:pre;
+    border-radius:8px;padding:10px 12px;margin:10px 0;color:var(--ink);overflow-x:auto;font-size:13.5px}
+  .key{background:linear-gradient(0deg,rgba(155,140,255,.08),transparent);border-left:3px solid var(--accent);
+    padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;color:var(--ink)}
+  .key b{color:var(--accent)}
+  .sec-note{background:rgba(255,107,129,.07);border-left:3px solid var(--red);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+  .sec-note b{color:var(--red)}
+  code{font-family:var(--mono);background:var(--bg2);padding:1px 6px;border-radius:5px;font-size:.92em;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);color:var(--accent);font-family:var(--mono);font-size:12px;letter-spacing:.5px}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="kicker">C++ Language · Deep Dive</div>
+  <h1>C++ — What It Adds On Top of C, and What It Costs</h1>
+  <p class="sub">Read the C notes first — this assumes them. C++ is "C plus zero-cost abstractions": classes, RAII, templates, the STL. The depth here is <b>what the compiler secretly generates</b> and where the memory goes.</p>
+  <div class="meta">
+    <span class="chip">Assumes: <b>C notes</b></span>
+    <span class="chip">Focus: <b>what C++ adds</b></span>
+    <span class="chip"><b>16</b> sections</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#s0">0. Libraries</a><a href="#s1">1. C vs C++</a><a href="#s2">2. Classes</a>
+  <a href="#s3">3. Ctor/Dtor</a><a href="#s4">4. RAII</a><a href="#s5">5. Rule of 0/3/5</a>
+  <a href="#s6">6. Move semantics</a><a href="#s7">7. Smart pointers</a><a href="#s8">8. Inheritance/vtables</a>
+  <a href="#s9">9. Templates</a><a href="#s10">10. STL containers</a><a href="#s11">11. Iterators/algos</a>
+  <a href="#s12">12. Exceptions</a><a href="#s13">13. References</a><a href="#s14">14. const/constexpr</a>
+  <a href="#s15">15. Gotchas/security</a>
+</nav>
+
+<section id="s0">
+<h2>0 · Which libraries to use (and why)</h2>
+<div class="card">
+<table>
+<tr><th>Header</th><th>Use for</th><th>Note</th></tr>
+<tr><td><code>&lt;iostream&gt;</code></td><td><code>cin/cout</code></td><td>Convenient, but slower than C's stdio unless you disable sync; fine for learning</td></tr>
+<tr><td><code>&lt;vector&gt;</code></td><td>dynamic arrays</td><td>Your default container — replaces raw <code>malloc</code>'d arrays 95% of the time</td></tr>
+<tr><td><code>&lt;string&gt;</code></td><td>real strings</td><td>Manages its own memory — no more <code>\0</code> and buffer-overflow footguns from §C-4</td></tr>
+<tr><td><code>&lt;memory&gt;</code></td><td><code>unique_ptr</code>, <code>shared_ptr</code></td><td>Modern memory management — learn these, not raw <code>new</code>/<code>delete</code></td></tr>
+<tr><td><code>&lt;algorithm&gt;</code></td><td><code>sort</code>, <code>find</code>, etc.</td><td>Don't hand-write loops the STL already provides correctly</td></tr>
+<tr><td><code>&lt;map&gt;</code>/<code>&lt;unordered_map&gt;</code></td><td>key-value stores</td><td>tree vs hash — see §10</td></tr>
+</table>
+<div class="key">Modern C++ rule: <b>never write raw <code>new</code>/<code>delete</code> in normal code.</b> Use <code>std::vector</code>, <code>std::string</code>, and smart pointers. They wrap the same C memory model but make leaks and use-after-free far harder.</div>
+</div>
+</section>
+
+<section id="s1">
+<h2>1 · C vs C++ — the mental shift</h2>
+<details open>
+<summary><span class="qid">1.1</span><span class="qtext">What C++ actually is</span></summary>
+<div class="ans">
+<p>C++ compiles down to the <i>same</i> machine code model as C — same stack, heap, pointers, calling conventions. Everything in the C notes still applies underneath. C++ adds <b>compile-time abstractions</b> that mostly disappear at runtime ("zero-cost"): classes are just structs with associated functions, templates are code generators, RAII is just constructor/destructor calls the compiler inserts for you.</p>
+<div class="key">Whenever C++ feels "magic," ask: <b>what C code would the compiler generate here?</b> That question answers almost every C++ depth question.</div>
+</div>
+</details>
+</section>
+
+<section id="s2">
+<h2>2 · Classes — structs with behavior</h2>
+<details open>
+<summary><span class="qid">2.1</span><span class="qtext">A class is a struct + functions + access control</span></summary>
+<div class="ans">
+<p>A class is laid out in memory exactly like a C struct (§C-5, same padding rules). Member functions aren't stored in each object — they're normal functions that secretly take a hidden first argument: <code>this</code>, a pointer to the object.</p>
+<div class="f">obj.method(x);   // compiler turns this into ->  method(&obj, x);</div>
+<p><code>public</code>/<code>private</code>/<code>protected</code> are <b>compile-time only</b> — they're access rules the compiler enforces, not runtime memory protection. You can still reach private data with pointer tricks (which is why "private" is not a security boundary).</p>
+</div>
+</details>
+</section>
+
+<section id="s3">
+<h2>3 · Constructors & Destructors</h2>
+<details open>
+<summary><span class="qid">3.1</span><span class="qtext">Lifecycle hooks the compiler calls for you</span></summary>
+<div class="ans">
+<ul>
+<li><b>Constructor</b> — runs automatically when an object is created; initializes members</li>
+<li><b>Destructor</b> (<code>~ClassName</code>) — runs automatically when the object goes out of scope (stack) or is <code>delete</code>d (heap)</li>
+</ul>
+<p>The destructor running <i>deterministically</i> at end of scope is the single most important C++ idea — it's what makes RAII (§4) work. Unlike Python/Java garbage collection, you know <i>exactly</i> when cleanup happens.</p>
+<div class="f">{
+    MyClass obj;   // constructor runs here
+    // ...
+}                  // destructor runs HERE, automatically, guaranteed</div>
+</div>
+</details>
+<details>
+<summary><span class="qid">3.2</span><span class="qtext">Member initializer lists</span></summary>
+<div class="ans">
+<p>Prefer initializing members in the <code>: member(value)</code> list, not in the body — body assignment first default-constructs then overwrites, the list constructs directly. Required for <code>const</code> members and references.</p>
+<div class="f">MyClass(int x) : value_(x) { }   // good - direct init
+MyClass(int x) { value_ = x; }   // wastes a default-construct</div>
+</div>
+</details>
+</section>
+
+<section id="s4">
+<h2>4 · RAII — the core C++ idiom <span class="tag modern">MODERN</span></h2>
+<details open>
+<summary><span class="qid">4.1</span><span class="qtext">Resource Acquisition Is Initialization</span></summary>
+<div class="ans">
+<p>The idea: tie a resource (memory, file handle, lock, socket) to an object's lifetime. Acquire it in the constructor, release it in the destructor. Because the destructor runs automatically and deterministically (§3.1), the resource <b>cannot leak</b> — even if an exception is thrown.</p>
+<div class="f">{
+    std::ifstream file("data.txt");  // file opened (acquired)
+    // use file...
+}   // file automatically closed here, even if an exception fires</div>
+<div class="key">This solves the C problem where you must manually <code>free()</code>/<code>fclose()</code> on every exit path. RAII makes the cleanup automatic and exception-safe. Every smart pointer, lock guard, and STL container is RAII.</div>
+</div>
+</details>
+</section>
+
+<section id="s5">
+<h2>5 · The Rule of 0 / 3 / 5</h2>
+<details open>
+<summary><span class="qid">5.1</span><span class="qtext">When the compiler auto-generates copy/move</span></summary>
+<div class="ans">
+<p>If your class manages a raw resource (owns a pointer), the compiler's default copy just copies the pointer — now two objects think they own the same memory → double-free (§C-7.3) when both destructors run.</p>
+<ul>
+<li><b>Rule of 3:</b> if you need a custom destructor, you almost certainly also need a custom copy constructor and copy assignment operator.</li>
+<li><b>Rule of 5:</b> modern C++ adds move constructor + move assignment to that list (§6).</li>
+<li><b>Rule of 0 (best):</b> design classes that own nothing raw — use <code>vector</code>/<code>string</code>/smart pointers — and you need <i>none</i> of these. The members manage themselves.</li>
+</ul>
+<div class="key">Aim for the Rule of 0. If you're writing custom destructors in everyday code, you're probably using raw pointers where a smart pointer belongs.</div>
+</div>
+</details>
+</section>
+
+<section id="s6">
+<h2>6 · Move Semantics (C++11+) <span class="tag modern">MODERN</span></h2>
+<details open>
+<summary><span class="qid">6.1</span><span class="qtext">Moving vs copying</span></summary>
+<div class="ans">
+<p>Copying a big vector duplicates all its heap data — expensive. <b>Moving</b> instead steals the internal pointer from a temporary/expiring object and nulls out the source — O(1), no data duplication.</p>
+<div class="f">std::vector&lt;int&gt; a = makeHugeVector();   // moved, not copied - cheap
+std::vector&lt;int&gt; b = std::move(a);       // explicitly move; a is now empty</div>
+<p><code>std::move</code> doesn't actually move anything — it's a cast that says "you may treat this as expiring, feel free to steal from it." After moving from an object, it's in a valid-but-unspecified state; don't use its value.</p>
+<div class="key">This is purely a performance/ownership feature, but it's why modern C++ can pass big objects by value cheaply. Understanding it explains why <code>vector</code> returns are fast.</div>
+</div>
+</details>
+</section>
+
+<section id="s7">
+<h2>7 · Smart Pointers <span class="tag modern">MODERN</span></h2>
+<details open>
+<summary><span class="qid">7.1</span><span class="qtext">unique_ptr, shared_ptr, weak_ptr</span></summary>
+<div class="ans">
+<table>
+<tr><th>Type</th><th>Ownership</th><th>Cost</th><th>Use when</th></tr>
+<tr><td><code>unique_ptr</code></td><td>exactly one owner</td><td>zero overhead vs raw ptr</td><td>default choice — single owner, auto-deletes</td></tr>
+<tr><td><code>shared_ptr</code></td><td>shared, reference-counted</td><td>atomic refcount overhead</td><td>genuinely shared ownership across parts of a program</td></tr>
+<tr><td><code>weak_ptr</code></td><td>non-owning observer</td><td>small</td><td>break <code>shared_ptr</code> reference cycles</td></tr>
+</table>
+<p><code>shared_ptr</code> keeps a count; when it hits zero, the object is deleted. Two <code>shared_ptr</code>s pointing at each other never reach zero → leak — that's the cycle <code>weak_ptr</code> exists to break.</p>
+<div class="key">These wrap the same <code>new</code>/<code>delete</code> you'd write by hand, but the destructor (RAII) guarantees the <code>delete</code> happens. This eliminates most leaks and use-after-free that plague raw C++ — directly relevant to writing memory-safe code.</div>
+</div>
+</details>
+</section>
+
+<section id="s8">
+<h2>8 · Inheritance, Virtual Functions & vtables</h2>
+<details open>
+<summary><span class="qid">8.1</span><span class="qtext">How polymorphism works under the hood <span class="tag os">OS</span></span></summary>
+<div class="ans">
+<p>A <code>virtual</code> function lets a base-class pointer call the correct derived-class version at runtime. The compiler implements this with a <b>vtable</b> — a hidden array of function pointers (§C-3.3), one per class. Each polymorphic object stores a hidden <code>vptr</code> pointing to its class's vtable.</p>
+<div class="f">base_ptr->draw();
+// compiler generates roughly:
+// (*(base_ptr->vptr[index_of_draw]))(base_ptr);</div>
+<div class="sec-note"><b>Security relevance:</b> because objects store a vptr in their memory, a heap overflow or use-after-free that corrupts the vptr can redirect a virtual call to attacker-controlled code — "vtable hijacking," a real exploitation technique against C++ programs. This connects §C-7.3 directly to C++.</div>
+</div>
+</details>
+<details>
+<summary><span class="qid">8.2</span><span class="qtext">Virtual destructors — a must</span></summary>
+<div class="ans">
+<p>If you <code>delete</code> a derived object through a base pointer and the base destructor is <b>not</b> virtual, only the base part is destroyed → resource leak / undefined behavior. Rule: <b>any class meant to be inherited from needs a virtual destructor.</b></p>
+</div>
+</details>
+</section>
+
+<section id="s9">
+<h2>9 · Templates — compile-time code generation</h2>
+<details open>
+<summary><span class="qid">9.1</span><span class="qtext">Templates are stamping machines, not runtime generics</span></summary>
+<div class="ans">
+<p>A template isn't one function — it's a <b>recipe</b>. The compiler generates a separate concrete version for each type you use it with, at compile time. <code>vector&lt;int&gt;</code> and <code>vector&lt;string&gt;</code> are two entirely separate compiled types.</p>
+<div class="f">template&lt;typename T&gt;
+T max(T a, T b){ return a > b ? a : b; }
+max(3, 5);       // compiler stamps out max&lt;int&gt;
+max(2.0, 1.0);   // and separately max&lt;double&gt;</div>
+<p>This differs fundamentally from Java/C# generics (one version, runtime) — C++ trades bigger binaries and cryptic error messages for zero runtime cost.</p>
+</div>
+</details>
+</section>
+
+<section id="s10">
+<h2>10 · STL Containers — what to use when</h2>
+<table>
+<tr><th>Container</th><th>Backed by</th><th>Lookup</th><th>Use when</th></tr>
+<tr><td><code>vector</code></td><td>contiguous array</td><td>index O(1)</td><td>default — fast iteration, cache-friendly</td></tr>
+<tr><td><code>array</code></td><td>fixed stack array</td><td>index O(1)</td><td>compile-time fixed size</td></tr>
+<tr><td><code>list</code></td><td>doubly linked list</td><td>O(n)</td><td>rarely — only for constant mid-list insert/erase</td></tr>
+<tr><td><code>map</code></td><td>balanced BST (red-black)</td><td>O(log n), sorted</td><td>need keys kept in sorted order</td></tr>
+<tr><td><code>unordered_map</code></td><td>hash table</td><td>O(1) avg</td><td>fast key-value lookup, order doesn't matter</td></tr>
+<tr><td><code>set</code>/<code>unordered_set</code></td><td>same as maps</td><td>same</td><td>unique elements, membership testing</td></tr>
+</table>
+<div class="key"><b>Default to <code>vector</code>.</b> Contiguous memory is cache-friendly, which usually beats theoretically-better data structures in practice. Reach for others only when you have a specific access pattern that demands it.</div>
+</section>
+
+<section id="s11">
+<h2>11 · Iterators & Algorithms</h2>
+<details open>
+<summary><span class="qid">11.1</span><span class="qtext">Iterators are generalized pointers</span></summary>
+<div class="ans">
+<p>An iterator behaves like a pointer (dereference with <code>*</code>, advance with <code>++</code>). The STL algorithms work on iterator <i>ranges</i> <code>[begin, end)</code> — so the same <code>sort</code>/<code>find</code> works on any container.</p>
+<div class="f">std::sort(v.begin(), v.end());
+auto it = std::find(v.begin(), v.end(), 42);
+if (it != v.end()) { /* found */ }
+for (const auto& x : v) { /* range-based for, cleanest loop */ }</div>
+<div class="key"><b>Iterator invalidation</b> is a key gotcha: modifying a container (e.g. <code>push_back</code> causing a vector to reallocate) can invalidate existing iterators/pointers into it — a use-after-free in disguise. Don't hold iterators across mutations.</div>
+</div>
+</details>
+</section>
+
+<section id="s12">
+<h2>12 · Exceptions & Error Handling</h2>
+<details open>
+<summary><span class="qid">12.1</span><span class="qtext">throw / try / catch and stack unwinding <span class="tag os">OS</span></span></summary>
+<div class="ans">
+<p>When you <code>throw</code>, C++ <b>unwinds the stack</b> — walking back up the call stack frame by frame, running the destructor of every local object along the way (this is why RAII is exception-safe), until it finds a matching <code>catch</code>.</p>
+<div class="f">try {
+    risky();            // may throw
+} catch (const std::exception& e) {
+    std::cerr &lt;&lt; e.what();
+}</div>
+<p>Always catch by <code>const&</code> reference (avoids slicing and copies). Don't let exceptions escape a destructor — that can call <code>std::terminate</code>.</p>
+</div>
+</details>
+</section>
+
+<section id="s13">
+<h2>13 · References vs Pointers</h2>
+<details open>
+<summary><span class="qid">13.1</span><span class="qtext">A reference is an alias</span></summary>
+<div class="ans">
+<table>
+<tr><th></th><th>Pointer</th><th>Reference</th></tr>
+<tr><td>Can be null</td><td>yes</td><td>no (must bind on creation)</td></tr>
+<tr><td>Can rebind</td><td>yes</td><td>no — bound for life</td></tr>
+<tr><td>Syntax</td><td><code>*p</code>, <code>p->m</code></td><td>used like the object itself</td></tr>
+</table>
+<p>Under the hood a reference is usually implemented as a pointer — but the language treats it as another name for the same object. Prefer references for function params you don't want copied: <code>void f(const BigObj& x)</code> passes by reference, no copy, can't be null.</p>
+</div>
+</details>
+</section>
+
+<section id="s14">
+<h2>14 · const & constexpr</h2>
+<details open>
+<summary><span class="qid">14.1</span><span class="qtext">const-correctness and compile-time values</span></summary>
+<div class="ans">
+<ul>
+<li><code>const</code> — "this won't be modified through this name." A <code>const</code> member function promises not to mutate the object. Apply const liberally — it's free documentation the compiler enforces.</li>
+<li><code>constexpr</code> — "compute this at <b>compile time</b> if possible." Moves work from runtime into the build, and can be used where a compile-time constant is required (array sizes, template args).</li>
+</ul>
+<div class="f">const int x = 5;          // can't reassign x
+constexpr int y = 2 * 21; // computed at compile time = 42</div>
+</div>
+</details>
+</section>
+
+<section id="s15">
+<h2>15 · Gotchas & Security Notes <span class="tag gotcha">GOTCHA</span></h2>
+<table>
+<tr><th>Gotcha</th><th>Problem</th><th>Fix</th></tr>
+<tr><td>Object slicing</td><td>assigning a derived object to a base <i>value</i> chops off the derived part</td><td>use references/pointers for polymorphism, not values</td></tr>
+<tr><td>Dangling reference</td><td>returning a reference/pointer to a local</td><td>same as §C-17 — don't return refs to stack locals</td></tr>
+<tr><td>Iterator invalidation</td><td>mutating a container while iterating</td><td>§11.1 — don't hold iterators across mutations</td></tr>
+<tr><td>Missing virtual destructor</td><td>partial destruction via base ptr</td><td>§8.2 — virtual destructor on base classes</td></tr>
+<tr><td><code>new</code> without <code>delete</code></td><td>leak</td><td>use smart pointers, never raw <code>new</code> in normal code</td></tr>
+<tr><td>vtable corruption</td><td>UAF/overflow overwrites vptr → control-flow hijack</td><td>§8.1 — same memory-safety discipline as C</td></tr>
+</table>
+<div class="sec-note"><b>Big-picture security takeaway:</b> C++ gives you safer <i>tools</i> (RAII, smart pointers, <code>vector</code>/<code>string</code>) but the same dangerous <i>foundation</i> as C. Memory-corruption bugs (UAF, overflow, double-free) are still possible and still exploitable — vtable hijacking is the distinctly C++ twist. Use the modern tools by default; understand the foundation because exploits target it.</div>
+</section>
+
+<footer>
+Built for: limited college C++ syllabus -> real internals/security depth · part of <code>RoadMap/subject-notes</code> · read the C notes first; pairs with the Python notes.
+</footer>
+</div>
+</body>
+</html>

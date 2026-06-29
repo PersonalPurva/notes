@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python — Deep Dive (Basics light, Concepts deep) · Study Notes</title>
+<style>
+  :root{
+    --bg:#0b0f17; --bg2:#111826; --card:#141d2e; --card2:#172238;
+    --ink:#e7eefc; --muted:#9fb0cc; --line:#243450;
+    --accent:#ffd166; --accent2:#5aa9ff; --warn:#ffb454; --red:#ff6b81; --green:#37e0a6;
+    --mono:"Cascadia Code","Fira Code",Consolas,monospace;
+    --sans:"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0f17,#0d1322 60%,#0b0f17);
+    color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:16px}
+  a{color:var(--accent2)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 90px}
+  header.top{padding:34px 26px;border-radius:18px;
+    background:radial-gradient(900px 300px at 10% -20%,rgba(255,209,102,.16),transparent),
+               radial-gradient(700px 300px at 110% 0%,rgba(90,169,255,.18),transparent),var(--card);
+    border:1px solid var(--line);margin-bottom:22px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+  h1{margin:.25em 0 .15em;font-size:30px;line-height:1.2}
+  .sub{color:var(--muted);font-size:15px}
+  .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
+  .chip b{color:var(--accent)}
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(11,15,23,.82);
+    backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;
+    padding:10px 12px;margin-bottom:24px;display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto}
+  nav.toc a{font-size:12.5px;text-decoration:none;color:var(--muted);
+    padding:6px 10px;border-radius:8px;border:1px solid transparent}
+  nav.toc a:hover{color:var(--ink);border-color:var(--line);background:var(--bg2)}
+  section{margin:30px 0}
+  h2{font-size:22px;border-left:4px solid var(--accent);padding-left:12px;margin-bottom:6px}
+  .lead{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+  details[open]{border-color:var(--accent)}
+  summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+  summary::-webkit-details-marker{display:none}
+  summary:hover{background:var(--card2)}
+  .qid{font-family:var(--mono);color:var(--accent);flex:0 0 auto;min-width:42px}
+  .qtext{color:var(--ink);font-weight:600}
+  .ans{padding:2px 18px 18px 18px;border-top:1px dashed var(--line);color:var(--ink)}
+  .ans p{margin:10px 0}
+  .ans ul,.ans ol{margin:8px 0 8px 2px;padding-left:20px}
+  .ans li{margin:4px 0}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:6px;
+    border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
+  .tag.sec{color:var(--red);border-color:rgba(255,107,129,.4)}
+  .tag.core{color:var(--accent2);border-color:rgba(90,169,255,.4)}
+  .tag.gotcha{color:var(--warn);border-color:rgba(255,180,84,.4)}
+  .f{font-family:var(--mono);background:var(--bg2);border:1px solid var(--line);white-space:pre;
+    border-radius:8px;padding:10px 12px;margin:10px 0;color:var(--ink);overflow-x:auto;font-size:13.5px}
+  .key{background:linear-gradient(0deg,rgba(255,209,102,.08),transparent);border-left:3px solid var(--accent);
+    padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;color:var(--ink)}
+  .key b{color:var(--accent)}
+  .sec-note{background:rgba(255,107,129,.07);border-left:3px solid var(--red);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+  .sec-note b{color:var(--red)}
+  code{font-family:var(--mono);background:var(--bg2);padding:1px 6px;border-radius:5px;font-size:.92em;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);color:var(--accent);font-family:var(--mono);font-size:12px;letter-spacing:.5px}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="kicker">Python · Deep Dive</div>
+  <h1>Python — Basics Light, the Concepts That Matter Deep</h1>
+  <p class="sub">You know the syntax. This skips the obvious and goes deep on the things that actually trip people up — the data model, mutability, the GIL, generators, decorators — plus a security-engineer's library toolkit, since that's your track.</p>
+  <div class="meta">
+    <span class="chip">Basics: <b>skimmed</b></span>
+    <span class="chip">Concepts: <b>in depth</b></span>
+    <span class="chip">Angle: <b>cybersecurity</b></span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#s0">0. Security toolkit</a><a href="#s1">1. Basics (fast)</a><a href="#s2">2. Everything is an object</a>
+  <a href="#s3">3. Mutability</a><a href="#s4">4. Names vs values</a><a href="#s5">5. Data structures</a>
+  <a href="#s6">6. Comprehensions</a><a href="#s7">7. Functions deep</a><a href="#s8">8. Decorators</a>
+  <a href="#s9">9. Generators</a><a href="#s10">10. OOP & dunders</a><a href="#s11">11. Exceptions</a>
+  <a href="#s12">12. Modules/venv</a><a href="#s13">13. The GIL</a><a href="#s14">14. Async</a>
+  <a href="#s15">15. Memory/GC</a><a href="#s16">16. Security pitfalls</a><a href="#s17">17. Pythonic style</a>
+</nav>
+
+<section id="s0">
+<h2>0 · Your security-engineer Python toolkit</h2>
+<p class="lead">Direct answer to "what libraries should I use" — curated for the Red Team / AI Security track.</p>
+<div class="card">
+<table>
+<tr><th>Library</th><th>For</th><th>Why this one</th></tr>
+<tr><td><code>requests</code></td><td>HTTP — web recon, API interaction</td><td>The standard; far cleaner than stdlib <code>urllib</code></td></tr>
+<tr><td><code>scapy</code></td><td>packet crafting/sniffing</td><td>Build/dissect packets at any layer — directly ties to your Network+ work</td></tr>
+<tr><td><code>socket</code> (stdlib)</td><td>raw TCP/UDP</td><td>Learn this first — it's the same socket concept as C (§C-0)</td></tr>
+<tr><td><code>pwntools</code></td><td>CTF / exploit dev</td><td>The de-facto binary-exploitation toolkit (connects to the C overflow material)</td></tr>
+<tr><td><code>BeautifulSoup</code>/<code>lxml</code></td><td>HTML parsing</td><td>scraping recon data out of pages</td></tr>
+<tr><td><code>cryptography</code> / <code>hashlib</code></td><td>crypto primitives, hashing</td><td>Use <code>cryptography</code> for real crypto; never roll your own</td></tr>
+<tr><td><code>paramiko</code></td><td>SSH automation</td><td>scripted remote access in engagements</td></tr>
+<tr><td><code>argparse</code> (stdlib)</td><td>CLI tools</td><td>Build your own tooling with proper flags</td></tr>
+<tr><td><code>anthropic</code></td><td>AI / LLM apps</td><td>For your AI-security work — use the latest Claude models</td></tr>
+</table>
+<div class="key"><b>Golden rule for security work:</b> stdlib first (<code>socket</code>, <code>hashlib</code>, <code>subprocess</code>, <code>os</code>, <code>re</code>) so you understand the primitive, then reach for <code>requests</code>/<code>scapy</code>/<code>pwntools</code> for productivity. Always work inside a virtual environment (§12).</div>
+</div>
+</section>
+
+<section id="s1">
+<h2>1 · Basics — the fast pass</h2>
+<div class="card">
+<p>Assuming you have these: dynamic typing, indentation = blocks, <code>print()</code>, <code>if/elif/else</code>, <code>for/while</code>, <code>def</code>, f-strings (<code>f"{x}"</code>), truthiness. Two quick depth notes worth fixing early:</p>
+<ul>
+<li><b>Integers are arbitrary precision</b> — no overflow like C's <code>int</code>. <code>2**1000</code> just works.</li>
+<li><b>Everything is dynamically typed but strongly typed</b> — <code>"3" + 5</code> raises an error, it doesn't coerce like JavaScript.</li>
+<li><b>Truthiness:</b> empty containers, <code>0</code>, <code>None</code>, <code>""</code> are falsy. <code>if my_list:</code> is the Pythonic "is it non-empty".</li>
+</ul>
+</div>
+</section>
+
+<section id="s2">
+<h2>2 · Everything Is an Object <span class="tag core">CORE</span></h2>
+<details open>
+<summary><span class="qid">2.1</span><span class="qtext">The single idea that explains Python</span></summary>
+<div class="ans">
+<p>Integers, strings, functions, classes, modules — <b>everything</b> is an object with a type, an identity (<code>id()</code>, basically its memory address), and a value. Functions are objects you can pass around. Classes are objects. Even types are objects (of type <code>type</code>).</p>
+<div class="f">def greet(): print("hi")
+f = greet        # functions are objects - assign them
+f()              # "hi"
+funcs = [greet]  # store them in lists
+greet.tag = 1    # even attach attributes</div>
+<div class="key">Once "everything is an object" clicks, decorators (§8), first-class functions, and the data model all stop being magic. This is the foundational mental model.</div>
+</div>
+</details>
+</section>
+
+<section id="s3">
+<h2>3 · Mutability — the #1 source of bugs <span class="tag core">CORE</span></h2>
+<details open>
+<summary><span class="qid">3.1</span><span class="qtext">Mutable vs immutable types</span></summary>
+<div class="ans">
+<table>
+<tr><th>Immutable (can't change in place)</th><th>Mutable (can change in place)</th></tr>
+<tr><td><code>int, float, str, tuple, frozenset, bytes</code></td><td><code>list, dict, set, bytearray</code>, most custom objects</td></tr>
+</table>
+<p>"Immutable" means operations produce a <i>new</i> object rather than modifying the original. <code>s = "hi"; s += "!"</code> creates a brand-new string; the old one is unchanged (and may be garbage-collected).</p>
+</div>
+</details>
+<details>
+<summary><span class="qid">3.2</span><span class="qtext">The mutable default argument trap <span class="tag gotcha">GOTCHA</span></span></summary>
+<div class="ans">
+<p>Default arguments are evaluated <b>once</b>, at function definition time — not on each call. A mutable default is shared across all calls:</p>
+<div class="f">def bad(x, items=[]):    # BUG: same list every call
+    items.append(x)
+    return items
+bad(1)   # [1]
+bad(2)   # [1, 2]  <- surprise! not [2]
+
+def good(x, items=None):  # correct pattern
+    if items is None:
+        items = []
+    items.append(x)
+    return items</div>
+<div class="key">This is the single most famous Python gotcha and a guaranteed interview question. Never use a mutable default argument.</div>
+</div>
+</details>
+<details>
+<summary><span class="qid">3.3</span><span class="qtext">Shallow vs deep copy</span></summary>
+<div class="ans">
+<p><code>copy.copy()</code> copies the outer container but shares the inner objects (shallow). <code>copy.deepcopy()</code> recursively copies everything. Matters whenever you have nested mutable structures.</p>
+<div class="f">import copy
+a = [[1,2],[3,4]]
+b = copy.copy(a)      # b[0] is THE SAME list as a[0]
+c = copy.deepcopy(a)  # fully independent</div>
+</div>
+</details>
+</section>
+
+<section id="s4">
+<h2>4 · Names, Values & Assignment <span class="tag core">CORE</span></h2>
+<details open>
+<summary><span class="qid">4.1</span><span class="qtext">Variables are name tags, not boxes</span></summary>
+<div class="ans">
+<p>In Python a variable is a <b>name bound to an object</b>, not a box holding a value. Assignment binds a name to an object; it never copies. Two names can point to the same object.</p>
+<div class="f">a = [1, 2, 3]
+b = a          # b and a point to the SAME list
+b.append(4)
+print(a)       # [1, 2, 3, 4]  - a changed too!</div>
+</div>
+</details>
+<details>
+<summary><span class="qid">4.2</span><span class="qtext">"Pass by object reference" — argument passing</span></summary>
+<div class="ans">
+<p>Python is neither pure pass-by-value nor pass-by-reference. The function receives a reference to the same object. If the object is mutable and you mutate it, the caller sees the change. If you rebind the name inside the function, the caller does <b>not</b>.</p>
+<div class="f">def f(lst):
+    lst.append(99)   # mutates - caller SEES this
+    lst = [0]        # rebinds local name - caller does NOT see this
+x = [1]
+f(x)
+print(x)   # [1, 99]</div>
+</div>
+</details>
+<details>
+<summary><span class="qid">4.3</span><span class="qtext">is vs == <span class="tag gotcha">GOTCHA</span></span></summary>
+<div class="ans">
+<p><code>==</code> compares <i>values</i>; <code>is</code> compares <i>identity</i> (same object in memory). Use <code>is</code> only for <code>None</code>/singletons. Small ints (-5..256) and short strings are cached/interned, so <code>is</code> sometimes accidentally works — don't rely on it.</p>
+<div class="f">a = 257; b = 257
+a == b   # True
+a is b   # often False - different objects! (caching only covers -5..256)
+x is None  # correct use of 'is'</div>
+</div>
+</details>
+</section>
+
+<section id="s5">
+<h2>5 · Core Data Structures — when to use which</h2>
+<table>
+<tr><th>Type</th><th>Ordered</th><th>Mutable</th><th>Lookup</th><th>Use for</th></tr>
+<tr><td><code>list</code></td><td>yes</td><td>yes</td><td>index O(1), search O(n)</td><td>ordered sequence, default collection</td></tr>
+<tr><td><code>tuple</code></td><td>yes</td><td>no</td><td>index O(1)</td><td>fixed records, dict keys, returning multiple values</td></tr>
+<tr><td><code>dict</code></td><td>insertion order (3.7+)</td><td>yes</td><td>O(1) avg</td><td>key-value lookup — the workhorse of Python</td></tr>
+<tr><td><code>set</code></td><td>no</td><td>yes</td><td>O(1) avg</td><td>uniqueness, fast membership, set math</td></tr>
+</table>
+<div class="key"><code>dict</code> and <code>set</code> are hash tables — keys/elements must be <b>hashable</b> (immutable). That's why you can't use a list as a dict key but can use a tuple. <code>collections</code> adds <code>defaultdict</code>, <code>Counter</code>, <code>deque</code> — learn these, they save tons of code.</div>
+</section>
+
+<section id="s6">
+<h2>6 · Comprehensions</h2>
+<details open>
+<summary><span class="qid">6.1</span><span class="qtext">The Pythonic way to build collections</span></summary>
+<div class="ans">
+<div class="f">squares = [x*x for x in range(10)]              # list
+evens   = [x for x in range(20) if x % 2 == 0] # with filter
+lookup  = {k: v for k, v in pairs}             # dict
+uniq    = {x for x in data}                    # set
+gen     = (x*x for x in range(10))             # GENERATOR (lazy, §9)</div>
+<p>More readable and usually faster than equivalent <code>for</code> loops with <code>.append()</code>. Don't nest more than two levels — past that, a regular loop is clearer.</p>
+</div>
+</details>
+</section>
+
+<section id="s7">
+<h2>7 · Functions — the deep parts</h2>
+<details open>
+<summary><span class="qid">7.1</span><span class="qtext">*args, **kwargs, and argument unpacking</span></summary>
+<div class="ans">
+<div class="f">def f(*args, **kwargs):
+    # args   = tuple of positional args
+    # kwargs = dict of keyword args
+    pass
+f(1, 2, name="x")   # args=(1,2), kwargs={'name':'x'}
+
+nums = [1, 2, 3]
+print(*nums)        # unpack: print(1, 2, 3)
+d = {'sep': '-'}
+print(1, 2, **d)    # unpack dict into kwargs</div>
+</div>
+</details>
+<details>
+<summary><span class="qid">7.2</span><span class="qtext">Closures — functions that remember <span class="tag core">CORE</span></span></summary>
+<div class="ans">
+<p>A nested function "captures" variables from its enclosing scope, keeping them alive even after the outer function returns. This is the mechanism decorators are built on.</p>
+<div class="f">def make_multiplier(n):
+    def multiply(x):
+        return x * n     # 'n' is captured from the enclosing scope
+    return multiply
+double = make_multiplier(2)
+double(5)   # 10 - 'n' is still 2, remembered in the closure</div>
+</div>
+</details>
+<details>
+<summary><span class="qid">7.3</span><span class="qtext">lambda, map, filter</span></summary>
+<div class="ans">
+<p><code>lambda</code> is a one-expression anonymous function. Useful as a quick key/callback; for anything longer, use <code>def</code>. Comprehensions are usually clearer than <code>map</code>/<code>filter</code> in Python.</p>
+<div class="f">sorted(words, key=lambda w: len(w))   # sort by length</div>
+</div>
+</details>
+</section>
+
+<section id="s8">
+<h2>8 · Decorators <span class="tag core">CORE</span></h2>
+<details open>
+<summary><span class="qid">8.1</span><span class="qtext">A decorator is a function that wraps a function</span></summary>
+<div class="ans">
+<p>Because functions are objects (§2) and closures exist (§7.2), you can write a function that takes a function and returns a new function wrapping it. <code>@decorator</code> is just syntax sugar for <code>f = decorator(f)</code>.</p>
+<div class="f">def timer(func):
+    def wrapper(*args, **kwargs):
+        import time
+        start = time.time()
+        result = func(*args, **kwargs)   # call the original
+        print(f"took {time.time()-start:.4f}s")
+        return result
+    return wrapper
+
+@timer                  # same as: slow = timer(slow)
+def slow():
+    ...</div>
+<div class="key">Decorators power Flask routes (<code>@app.route</code>), <code>@staticmethod</code>, <code>@property</code>, caching (<code>@lru_cache</code>), auth checks, logging. Once you see "it's just a wrapper function," they're simple.</div>
+</div>
+</details>
+</section>
+
+<section id="s9">
+<h2>9 · Generators & Lazy Evaluation <span class="tag core">CORE</span></h2>
+<details open>
+<summary><span class="qid">9.1</span><span class="qtext">yield — produce values on demand</span></summary>
+<div class="ans">
+<p>A function with <code>yield</code> is a <b>generator</b>: calling it returns a lazy iterator that produces one value at a time, pausing its state between values. It never builds the whole sequence in memory — critical for large/infinite data.</p>
+<div class="f">def count_up(n):
+    i = 0
+    while i < n:
+        yield i        # pause here, hand back i, resume on next()
+        i += 1
+
+for x in count_up(1_000_000):   # uses ~constant memory
+    ...</div>
+<div class="key">Use generators to stream large files, network data, or pipelines without loading everything into RAM. A list comprehension builds it all at once; a generator expression <code>(x for x in ...)</code> streams it.</div>
+</div>
+</details>
+</section>
+
+<section id="s10">
+<h2>10 · OOP & the Data Model (Dunders)</h2>
+<details open>
+<summary><span class="qid">10.1</span><span class="qtext">Classes, self, and __init__</span></summary>
+<div class="ans">
+<p><code>self</code> is the explicit object reference (Python doesn't hide it like C++'s <code>this</code>). <code>__init__</code> is the constructor. There are no truly private members — a leading underscore (<code>_x</code>) is a convention meaning "internal, don't touch"; double underscore (<code>__x</code>) triggers name-mangling but isn't real protection.</p>
+</div>
+</details>
+<details>
+<summary><span class="qid">10.2</span><span class="qtext">Dunder (magic) methods — how operators work</span></summary>
+<div class="ans">
+<p>Python operators and built-ins dispatch to "dunder" (double-underscore) methods. Define them to make your objects behave like built-ins.</p>
+<table>
+<tr><th>Method</th><th>Triggered by</th></tr>
+<tr><td><code>__init__</code></td><td>object creation</td></tr>
+<tr><td><code>__str__</code> / <code>__repr__</code></td><td><code>print()</code> / REPL display</td></tr>
+<tr><td><code>__eq__</code>, <code>__lt__</code></td><td><code>==</code>, <code>&lt;</code></td></tr>
+<tr><td><code>__len__</code></td><td><code>len(obj)</code></td></tr>
+<tr><td><code>__getitem__</code></td><td><code>obj[key]</code></td></tr>
+<tr><td><code>__enter__</code>/<code>__exit__</code></td><td><code>with</code> statement (context managers)</td></tr>
+<tr><td><code>__call__</code></td><td>making an object callable like a function</td></tr>
+</table>
+<div class="key">The <code>with</code> statement + <code>__enter__</code>/<code>__exit__</code> is Python's RAII (compare §C++-4) — guaranteed cleanup. <code>with open(f) as file:</code> always closes the file, even on exception.</div>
+</div>
+</details>
+<details>
+<summary><span class="qid">10.3</span><span class="qtext">@property, @staticmethod, @classmethod</span></summary>
+<div class="ans">
+<ul>
+<li><code>@property</code> — makes a method accessible like an attribute (computed getters)</li>
+<li><code>@staticmethod</code> — a function in the class namespace, no <code>self</code></li>
+<li><code>@classmethod</code> — receives the class (<code>cls</code>) not the instance; used for alternative constructors</li>
+</ul>
+</div>
+</details>
+</section>
+
+<section id="s11">
+<h2>11 · Exceptions & Context Managers</h2>
+<details open>
+<summary><span class="qid">11.1</span><span class="qtext">try / except / else / finally</span></summary>
+<div class="ans">
+<div class="f">try:
+    risky()
+except ValueError as e:   # catch specific - never bare 'except:'
+    handle(e)
+except (TypeError, KeyError):
+    ...
+else:
+    # ran only if NO exception
+    ...
+finally:
+    # ALWAYS runs - cleanup
+    ...</div>
+<p>"Easier to Ask Forgiveness than Permission" (EAFP) is the Pythonic style — try the operation and catch the exception, rather than checking conditions first. Always catch the <i>specific</i> exception, never a bare <code>except:</code> (it swallows <code>KeyboardInterrupt</code> and hides bugs).</p>
+</div>
+</details>
+</section>
+
+<section id="s12">
+<h2>12 · Modules, Packages & Virtual Environments</h2>
+<details open>
+<summary><span class="qid">12.1</span><span class="qtext">Always use a virtual environment <span class="tag sec">SEC</span></span></summary>
+<div class="ans">
+<p>A venv is an isolated Python with its own installed packages, so projects don't clash and you don't pollute the system Python.</p>
+<div class="f">python -m venv .venv           # create
+.venv\Scripts\activate         # activate (Windows PowerShell)
+pip install requests scapy     # installs only into this venv
+pip freeze > requirements.txt  # record deps
+deactivate                     # leave</div>
+<div class="sec-note"><b>Supply-chain note:</b> <code>pip install</code> runs arbitrary package code. Typosquatting (malicious packages with names close to real ones) is a real attack. Double-check package names, pin versions, and prefer well-known packages — relevant to your security track.</div>
+</div>
+</details>
+<details>
+<summary><span class="qid">12.2</span><span class="qtext">if __name__ == "__main__"</span></summary>
+<div class="ans">
+<p>When a file is run directly, its <code>__name__</code> is <code>"__main__"</code>; when imported, it's the module name. This guard lets a file be both an importable module and a runnable script.</p>
+<div class="f">def main():
+    ...
+if __name__ == "__main__":
+    main()   # runs only when executed directly, not on import</div>
+</div>
+</details>
+</section>
+
+<section id="s13">
+<h2>13 · The GIL — Python's Concurrency Reality <span class="tag core">CORE</span></h2>
+<details open>
+<summary><span class="qid">13.1</span><span class="qtext">Why threads don't speed up CPU work in CPython</span></summary>
+<div class="ans">
+<p>CPython's <b>Global Interpreter Lock (GIL)</b> allows only one thread to execute Python bytecode at a time. So Python threads do <b>not</b> give you parallel CPU computation on multiple cores — they run one at a time, taking turns.</p>
+<table>
+<tr><th>Workload</th><th>Use</th><th>Why</th></tr>
+<tr><td>I/O-bound (network, disk, waiting)</td><td><code>threading</code> or <code>asyncio</code></td><td>GIL is released during I/O waits — threads overlap the waiting</td></tr>
+<tr><td>CPU-bound (number crunching)</td><td><code>multiprocessing</code></td><td>separate processes = separate interpreters = real parallelism (compare §C-15: processes don't share the GIL)</td></tr>
+</table>
+<div class="key">For your security tooling (scanners, network calls) — that's I/O-bound, so <code>threading</code>/<code>asyncio</code> is great. For password cracking / heavy compute, you'd reach for <code>multiprocessing</code> or drop to C. (Note: newer Python versions are introducing an optional no-GIL build, but assume the GIL exists by default.)</div>
+</div>
+</details>
+</section>
+
+<section id="s14">
+<h2>14 · Async / await (brief)</h2>
+<details open>
+<summary><span class="qid">14.1</span><span class="qtext">Cooperative concurrency for I/O</span></summary>
+<div class="ans">
+<p><code>async def</code> defines a coroutine; <code>await</code> yields control while waiting for I/O so other coroutines can run on the same thread. Single-threaded but handles thousands of concurrent connections — great for a fast async port scanner or web client.</p>
+<div class="f">import asyncio
+async def fetch(url):
+    ...                    # await network I/O here
+async def main():
+    await asyncio.gather(fetch(a), fetch(b))  # concurrent
+asyncio.run(main())</div>
+<p>Mental model: it's cooperative multitasking — tasks voluntarily yield at <code>await</code> points. No GIL fight because it's one thread; the win is overlapping waits, same as threads for I/O but with less overhead.</p>
+</div>
+</details>
+</section>
+
+<section id="s15">
+<h2>15 · Memory Management & Garbage Collection <span class="tag core">CORE</span></h2>
+<details open>
+<summary><span class="qid">15.1</span><span class="qtext">Reference counting + cycle collector</span></summary>
+<div class="ans">
+<p>CPython tracks how many names reference each object (<b>reference count</b>). When the count hits zero, the object is freed immediately. A separate <b>cyclic garbage collector</b> handles reference cycles (objects referencing each other) that ref-counting alone can't free.</p>
+<div class="f">a = [1,2,3]   # refcount of the list = 1
+b = a         # refcount = 2
+del a         # refcount = 1 (object still alive via b)
+b = None      # refcount = 0 -> freed immediately</div>
+<div class="key">Contrast with C (§C-7): you never call <code>free()</code> in Python — but you can still "leak" by keeping references alive longer than needed (e.g. a growing global cache). Memory bugs become logic bugs, not crashes.</div>
+</div>
+</details>
+</section>
+
+<section id="s16">
+<h2>16 · Security Pitfalls in Python <span class="tag sec">SEC</span></h2>
+<details open>
+<summary><span class="qid">16.1</span><span class="qtext">The functions that get people owned</span></summary>
+<div class="ans">
+<table>
+<tr><th>Danger</th><th>Risk</th><th>Safe alternative</th></tr>
+<tr><td><code>eval()</code> / <code>exec()</code> on input</td><td>arbitrary code execution</td><td>never on untrusted input; use <code>ast.literal_eval</code> for data</td></tr>
+<tr><td><code>pickle.load()</code> on untrusted data</td><td>arbitrary code execution on deserialize</td><td>use <code>json</code> for untrusted data</td></tr>
+<tr><td><code>os.system</code>/<code>subprocess(shell=True)</code> with input</td><td>command injection</td><td><code>subprocess.run([list], shell=False)</code></td></tr>
+<tr><td>string-built SQL queries</td><td>SQL injection</td><td>parameterized queries (<code>?</code> placeholders)</td></tr>
+<tr><td><code>yaml.load</code> (old)</td><td>code execution</td><td><code>yaml.safe_load</code></td></tr>
+<tr><td>weak hashing (<code>md5</code> for passwords)</td><td>crackable</td><td><code>bcrypt</code>/<code>argon2</code> for passwords; sha256+ for integrity</td></tr>
+</table>
+<div class="sec-note"><b>These are exactly the bugs you'll be testing for as a Red Teamer.</b> <code>pickle</code> deserialization and command injection in particular are extremely common findings — knowing why they're dangerous (and how to spot them in source) is core offensive-security skill.</div>
+</div>
+</details>
+</section>
+
+<section id="s17">
+<h2>17 · Pythonic Style & Tools</h2>
+<div class="card">
+<ul>
+<li><b>PEP 8</b> — the style guide. Use <code>black</code> (auto-formatter) and <code>ruff</code>/<code>flake8</code> (linter) so you never argue about formatting.</li>
+<li><b>Type hints</b> — <code>def f(x: int) -> str:</code> — optional but great for catching bugs with <code>mypy</code>; increasingly expected in real codebases.</li>
+<li><b>EAFP over LBYL</b> — try/except rather than pre-checking (§11).</li>
+<li><b>Enumerate & zip</b> — <code>for i, x in enumerate(lst)</code>, <code>for a, b in zip(l1, l2)</code> instead of index juggling.</li>
+<li><b>f-strings</b> for all formatting; <code>pathlib</code> over <code>os.path</code> for file paths.</li>
+</ul>
+<div class="key">Run <code>python -m this</code> once — "The Zen of Python." It genuinely guides how to write idiomatic code.</div>
+</div>
+</section>
+
+<footer>
+Built for: go past syllabus basics into the concepts that matter, security-flavored · part of <code>RoadMap/subject-notes</code> · pairs with the C and C++ notes (cross-referenced throughout).
+</footer>
+</div>
+</body>
+</html>
