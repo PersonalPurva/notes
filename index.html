@@ -6,7 +6,7 @@
 <title>Subject Notes — C · C++ · Python</title>
 <style>
   :root{--bg:#0b0f17;--card:#141d2e;--ink:#e7eefc;--muted:#9fb0cc;--line:#243450;
-    --c:#37e0a6;--cpp:#9b8cff;--py:#ffd166;--mono:"Cascadia Code",Consolas,monospace;
+    --c:#37e0a6;--cpp:#9b8cff;--py:#ffd166;--prob:#5aa9ff;--mono:"Cascadia Code",Consolas,monospace;
     --sans:"Segoe UI",system-ui,Arial,sans-serif}
   *{box-sizing:border-box}
   body{margin:0;background:linear-gradient(160deg,#0b0f17,#0d1322 60%,#0b0f17);
@@ -26,6 +26,7 @@
   .c .bar{background:var(--c)} .c h2{color:var(--c)}
   .cpp .bar{background:var(--cpp)} .cpp h2{color:var(--cpp)}
   .py .bar{background:var(--py)} .py h2{color:var(--py)}
+  .prob .bar{background:var(--prob)} .prob h2{color:var(--prob)}
   footer{margin-top:40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
 </style>
 </head>
@@ -53,6 +54,12 @@
       <h2>Python — Concepts That Matter</h2>
       <p>Basics skimmed. Deep on the data model, mutability, names-vs-values, decorators, generators, the GIL, memory/GC — plus a security-engineer's library toolkit and the pitfalls that get people owned.</p>
       <div class="meta">17 sections · standalone</div>
+    </a>
+    <a class="card prob" href="probability.html">
+      <div class="bar"></div>
+      <h2>Probability — Zero → Advanced</h2>
+      <p>Assumes nothing. Sample spaces, counting, conditional probability &amp; Bayes, random variables, distributions (Binomial/Poisson/Normal), expectation &amp; variance, LLN/CLT, then advanced ML-security topics (Markov, entropy, MLE). Every section has click-to-reveal worked problems.</p>
+      <div class="meta">17 sections · learn by problems · standalone</div>
     </a>
   </div>
 

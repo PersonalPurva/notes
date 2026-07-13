@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability — From Zero to Advanced · Study Notes</title>
+<style>
+  :root{
+    --bg:#0b0f17; --bg2:#111826; --card:#141d2e; --card2:#172238;
+    --ink:#e7eefc; --muted:#9fb0cc; --line:#243450;
+    --accent:#ffd166; --accent2:#5aa9ff; --warn:#ffb454; --red:#ff6b81; --green:#37e0a6; --purple:#9b8cff;
+    --mono:"Cascadia Code","Fira Code",Consolas,monospace;
+    --sans:"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0f17,#0d1322 60%,#0b0f17);
+    color:var(--ink);font-family:var(--sans);line-height:1.65;font-size:16px}
+  a{color:var(--accent2)}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 90px}
+  header.top{padding:34px 26px;border-radius:18px;
+    background:radial-gradient(900px 300px at 10% -20%,rgba(255,209,102,.16),transparent),
+               radial-gradient(700px 300px at 110% 0%,rgba(90,169,255,.18),transparent),var(--card);
+    border:1px solid var(--line);margin-bottom:22px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+  h1{margin:.25em 0 .15em;font-size:30px;line-height:1.2}
+  .sub{color:var(--muted);font-size:15px}
+  .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
+  .chip b{color:var(--accent)}
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(11,15,23,.9);
+    backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;
+    padding:10px 12px;margin-bottom:24px;display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto}
+  nav.toc a{font-size:12.5px;text-decoration:none;color:var(--muted);
+    padding:6px 10px;border-radius:8px;border:1px solid transparent}
+  nav.toc a:hover{color:var(--ink);border-color:var(--line);background:var(--bg2)}
+  section{margin:34px 0}
+  h2{font-size:23px;border-left:4px solid var(--accent);padding-left:12px;margin-bottom:6px}
+  h3{font-size:18px;color:var(--accent2);margin:22px 0 6px}
+  .lead{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+  details[open]{border-color:var(--accent2)}
+  summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+  summary::-webkit-details-marker{display:none}
+  summary:hover{background:var(--card2)}
+  .qid{font-family:var(--mono);color:var(--green);flex:0 0 auto;min-width:52px}
+  .qtext{color:var(--ink);font-weight:600}
+  .ans{padding:2px 18px 18px 18px;border-top:1px dashed var(--line);color:var(--ink)}
+  .ans p{margin:10px 0}
+  .ans ul,.ans ol{margin:8px 0 8px 2px;padding-left:22px}
+  .ans li{margin:5px 0}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:6px;
+    border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
+  .tag.sec{color:var(--red);border-color:rgba(255,107,129,.4)}
+  .tag.core{color:var(--accent2);border-color:rgba(90,169,255,.4)}
+  .tag.adv{color:var(--purple);border-color:rgba(155,140,255,.4)}
+  .tag.prob{color:var(--green);border-color:rgba(55,224,166,.4)}
+  .f{font-family:var(--mono);background:var(--bg2);border:1px solid var(--line);
+    border-radius:8px;padding:12px 14px;margin:10px 0;color:var(--ink);overflow-x:auto;font-size:14.5px;text-align:center}
+  .f.left{text-align:left;white-space:pre-wrap}
+  .key{background:linear-gradient(0deg,rgba(255,209,102,.08),transparent);border-left:3px solid var(--accent);
+    padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;color:var(--ink)}
+  .key b{color:var(--accent)}
+  .sec-note{background:rgba(255,107,129,.07);border-left:3px solid var(--red);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+  .sec-note b{color:var(--red)}
+  .warn-note{background:rgba(255,180,84,.08);border-left:3px solid var(--warn);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+  .warn-note b{color:var(--warn)}
+  code{font-family:var(--mono);background:var(--bg2);padding:1px 6px;border-radius:5px;font-size:.92em;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);color:var(--accent);font-family:var(--mono);font-size:12px;letter-spacing:.5px}
+  .vpad{margin:16px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:680px){.grid2{grid-template-columns:1fr}}
+  .step{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14.5px}
+  .num{color:var(--green);font-weight:700}
+  .barviz{display:flex;align-items:flex-end;gap:4px;height:120px;margin:14px 0;padding:8px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
+  .barviz .b{background:linear-gradient(0deg,var(--accent2),rgba(90,169,255,.4));border-radius:3px 3px 0 0;flex:1;position:relative}
+  .barviz .b span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--muted);font-family:var(--mono)}
+  .barviz .b em{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--muted);font-family:var(--mono);font-style:normal}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .mini{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="kicker">Mathematics · Probability</div>
+  <h1>Probability — From Absolute Zero to Advanced</h1>
+  <p class="sub">Assumes you know <em>nothing</em>. Every idea is built from the ground up in order, each with a plain-English meaning, the formula, a worked example, and a gotcha. Later sections push into the advanced material you need for AI / ML security. Click any problem box to reveal the full solution.</p>
+  <div class="meta">
+    <span class="chip">Start: <b>zero</b></span>
+    <span class="chip">End: <b>ML-ready</b></span>
+    <span class="chip">Style: <b>learn by problems</b></span>
+    <span class="chip">Angle: <b>cybersecurity</b></span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#s1">1. What is probability</a>
+  <a href="#s2">2. Sample space & events</a>
+  <a href="#s3">3. Three ways to assign it</a>
+  <a href="#s4">4. The axioms & rules</a>
+  <a href="#s5">5. Counting (combinatorics)</a>
+  <a href="#s6">6. Conditional probability</a>
+  <a href="#s7">7. Independence</a>
+  <a href="#s8">8. Bayes' theorem</a>
+  <a href="#s9">9. Random variables</a>
+  <a href="#s10">10. Distributions (PMF/PDF/CDF)</a>
+  <a href="#s11">11. Expectation & variance</a>
+  <a href="#s12">12. Discrete distributions</a>
+  <a href="#s13">13. Continuous & the Normal</a>
+  <a href="#s14">14. LLN & Central Limit Theorem</a>
+  <a href="#s15">15. Joint, covariance, correlation</a>
+  <a href="#s16">16. Advanced: Markov, entropy, MLE</a>
+  <a href="#s17">17. Cheat sheet</a>
+</nav>
+
+<div class="key">
+<b>How to use this page.</b> Read top to bottom the first time — nothing later needs knowledge you don't already have from earlier. Each <b>▸ problem box</b> is a checkpoint: try it in your head first, then click to open the worked solution. If you can solve every box, you have mastered that section.
+</div>
+
+<!-- ========== 1 ========== -->
+<section id="s1">
+<h2>1 · What probability actually is</h2>
+<p class="lead">The one idea everything else is built on.</p>
+<div class="card">
+<p><b>Probability is a number between 0 and 1 that measures how likely something is.</b></p>
+<ul>
+<li><b>0</b> = impossible (it will never happen).</li>
+<li><b>1</b> = certain (it always happens).</li>
+<li><b>0.5</b> = happens half the time (like a fair coin landing heads).</li>
+</ul>
+<p>You can write it as a fraction (<code>1/2</code>), a decimal (<code>0.5</code>), or a percentage (<code>50%</code>) — all the same thing. In formulas we write <b>P(A)</b> = "the probability of event A".</p>
+<div class="key"><b>Mental model:</b> if you could repeat the situation a huge number of times, probability is the <b>fraction of times</b> the thing happens. A coin has P(heads)=0.5 because over 10,000 flips, about 5,000 are heads.</div>
+<div class="sec-note"><b>🔒 Why you care:</b> nearly all of modern security is probabilistic — password-cracking odds, how likely a hash collision is, whether an anomaly detector fires, whether an ML model was fooled. "Secure" almost always means "probability of breaking it is astronomically small," not "impossible."</div>
+</div>
+
+<details>
+<summary><span class="qid">P1.1</span><span class="qtext">A weather app says "70% chance of rain." What does that number literally mean? <span class="tag prob">warm-up</span></span></summary>
+<div class="ans">
+<p>Out of all the past days that looked meteorologically like today, it rained on about <b>70%</b> of them. It does <b>not</b> mean "70% of the area" or "rain for 70% of the day." It's the fraction-of-repeats idea applied to weather.</p>
+<p>Equivalently: P(rain) = 0.7, so P(no rain) = 1 − 0.7 = <b>0.3</b>. Those two must add to 1 because one of them must happen.</p>
+</div>
+</details>
+</section>
+
+<!-- ========== 2 ========== -->
+<section id="s2">
+<h2>2 · The vocabulary: experiment, outcome, sample space, event</h2>
+<p class="lead">Four words. Everything in probability is phrased using them, so nail them now.</p>
+<div class="card">
+<table>
+<tr><th>Term</th><th>Meaning</th><th>Example (rolling one die)</th></tr>
+<tr><td><b>Experiment</b> / trial</td><td>The random thing you do</td><td>Rolling the die once</td></tr>
+<tr><td><b>Outcome</b></td><td>One single possible result</td><td><code>4</code></td></tr>
+<tr><td><b>Sample space</b> (S or Ω)</td><td>The set of <em>all</em> possible outcomes</td><td><code>{1,2,3,4,5,6}</code></td></tr>
+<tr><td><b>Event</b></td><td>Any outcome(s) you care about — a subset of S</td><td>"even number" = <code>{2,4,6}</code></td></tr>
+</table>
+<div class="key">An <b>event</b> is just a <b>subset</b> of the sample space. "Rolling even" is the subset {2,4,6}. Probability of an event = how much of the sample space it covers.</div>
+<h3>Combining events (set language)</h3>
+<ul>
+<li><b>A and B</b> (both happen) → intersection, written <b>A ∩ B</b>.</li>
+<li><b>A or B</b> (at least one happens) → union, written <b>A ∪ B</b>.</li>
+<li><b>not A</b> (A does not happen) → complement, written <b>Aᶜ</b> or <b>A'</b>. Key fact: <b>P(Aᶜ) = 1 − P(A)</b>.</li>
+<li><b>Mutually exclusive</b> (disjoint) = A and B can't both happen → A ∩ B is empty. E.g. "roll a 2" and "roll a 5".</li>
+</ul>
+</div>
+
+<details>
+<summary><span class="qid">P2.1</span><span class="qtext">Flip two coins. Write the sample space, then the event "at least one head." <span class="tag prob">counting</span></span></summary>
+<div class="ans">
+<p>Each coin is H or T, and the two coins are distinct, so:</p>
+<div class="f">S = { HH, HT, TH, TT }  →  4 outcomes</div>
+<p>"At least one head" = every outcome except TT:</p>
+<div class="f">A = { HH, HT, TH }  →  3 outcomes,  P(A) = 3/4 = 0.75</div>
+<p><b>Faster trick (use the complement):</b> "at least one head" is the opposite of "no heads at all" = TT. So P(at least one H) = 1 − P(TT) = 1 − 1/4 = <b>3/4</b>. Complements save you when "at least one" appears — remember this.</p>
+</div>
+</details>
+</section>
+
+<!-- ========== 3 ========== -->
+<section id="s3">
+<h2>3 · The three ways to actually assign a probability</h2>
+<p class="lead">Where does the number come from? Three sources.</p>
+<div class="grid2">
+<div class="card">
+<h3>① Classical (theoretical)</h3>
+<p>When every outcome is <b>equally likely</b>, count:</p>
+<div class="f">P(A) = (favorable outcomes) / (total outcomes)</div>
+<p class="mini">Fair dice, fair coins, shuffled cards. P(rolling even) = 3/6 = 1/2.</p>
+</div>
+<div class="card">
+<h3>② Empirical (frequency)</h3>
+<p>Run the experiment many times, measure:</p>
+<div class="f">P(A) ≈ (times A happened) / (total trials)</div>
+<p class="mini">"In 1,000 logins, 12 failed → P(fail) ≈ 0.012." This is how real-world security metrics are born.</p>
+</div>
+</div>
+<div class="card">
+<h3>③ Subjective (belief)</h3>
+<p>A degree of belief when you can't repeat or count — "I'm 80% sure this email is phishing." Looks unscientific, but it's the foundation of <b>Bayesian</b> reasoning (§8, §16), which is exactly how spam filters and threat-scoring engines update their belief as evidence arrives.</p>
+</div>
+
+<details>
+<summary><span class="qid">P3.1</span><span class="qtext">A standard deck has 52 cards. What's P(drawing a King)? P(drawing a heart)? P(King of hearts)? <span class="tag prob">classical</span></span></summary>
+<div class="ans">
+<p>All 52 cards are equally likely, so use classical counting.</p>
+<ul>
+<li><b>King:</b> 4 kings / 52 = <b>1/13 ≈ 0.077</b></li>
+<li><b>Heart:</b> 13 hearts / 52 = <b>1/4 = 0.25</b></li>
+<li><b>King of hearts:</b> exactly 1 card / 52 = <b>1/52 ≈ 0.019</b></li>
+</ul>
+<p>Note that P(King of hearts) = 1/52 = (1/13)×(1/4) = P(King)×P(heart). That's not a coincidence — suit and rank are <b>independent</b> (§7).</p>
+</div>
+</details>
+</section>
+
+<!-- ========== 4 ========== -->
+<section id="s4">
+<h2>4 · The axioms and the basic rules</h2>
+<p class="lead">Three axioms (unbreakable laws) → all the rules follow. These are the grammar of probability.</p>
+<div class="card">
+<h3>Kolmogorov's 3 axioms</h3>
+<ol>
+<li><b>Non-negative:</b> P(A) ≥ 0. No negative probabilities, ever.</li>
+<li><b>Total = 1:</b> P(S) = 1. Something in the sample space must happen.</li>
+<li><b>Additivity:</b> if A and B are mutually exclusive, P(A ∪ B) = P(A) + P(B).</li>
+</ol>
+</div>
+<div class="card">
+<h3>The rules you'll actually use</h3>
+<table>
+<tr><th>Rule</th><th>Formula</th><th>When</th></tr>
+<tr><td>Complement</td><td>P(Aᶜ) = 1 − P(A)</td><td>"at least one", "not"</td></tr>
+<tr><td>Addition (general)</td><td>P(A∪B) = P(A) + P(B) − P(A∩B)</td><td>"A or B" — always subtract the overlap</td></tr>
+<tr><td>Addition (disjoint)</td><td>P(A∪B) = P(A) + P(B)</td><td>only if they can't co-occur</td></tr>
+<tr><td>Multiplication (general)</td><td>P(A∩B) = P(A)·P(B∣A)</td><td>"A and B" (see §6)</td></tr>
+<tr><td>Multiplication (independent)</td><td>P(A∩B) = P(A)·P(B)</td><td>only if independent (§7)</td></tr>
+</table>
+<div class="warn-note"><b>The #1 beginner mistake:</b> using P(A∪B) = P(A)+P(B) when A and B <em>can</em> overlap. You must subtract P(A∩B), or you double-count the overlap. Draw a Venn diagram every time until it's reflex.</div>
+</div>
+
+<details>
+<summary><span class="qid">P4.1</span><span class="qtext">In a class, P(likes tea)=0.6, P(likes coffee)=0.5, P(likes both)=0.3. What's P(likes at least one)? P(likes neither)? <span class="tag core">addition rule</span></span></summary>
+<div class="ans">
+<p><b>At least one</b> = union. Use the general addition rule (they overlap — 0.3 like both):</p>
+<div class="f">P(tea ∪ coffee) = 0.6 + 0.5 − 0.3 = 0.8</div>
+<p><b>Neither</b> = complement of "at least one":</p>
+<div class="f">P(neither) = 1 − 0.8 = 0.2</div>
+<p>If you had forgotten to subtract the 0.3 overlap you'd get 1.1 — a probability above 1, which is impossible. That absurd answer is your built-in error alarm.</p>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">P4.2</span><span class="qtext">A system needs a 4-digit PIN. What's P(an attacker guesses it in one random try)? In 3 tries (before lockout)? <span class="tag sec">🔒 security</span></span></summary>
+<div class="ans">
+<p>Total PINs = 10⁴ = 10,000, each equally likely. One try:</p>
+<div class="f">P(hit) = 1 / 10,000 = 0.0001</div>
+<p>Three <em>distinct</em> tries are mutually exclusive guesses, so add (or just count 3 favorable out of 10,000):</p>
+<div class="f">P(hit in 3) = 3 / 10,000 = 0.0003</div>
+<p><b>🔒 Takeaway:</b> this is exactly why lockout-after-N-attempts works — it caps the attacker's cumulative probability. Without a lockout, they get unlimited tries and P(eventual success) → 1. The whole defense is turning a probability into a near-zero one by limiting trials.</p>
+</div>
+</details>
+</section>
+
+<!-- ========== 5 ========== -->
+<section id="s5">
+<h2>5 · Counting properly — permutations & combinations</h2>
+<p class="lead">Classical probability is "favorable ÷ total", but for anything bigger than dice you need to <em>count</em> without listing. This is combinatorics.</p>
+<div class="card">
+<h3>The multiplication principle</h3>
+<p>If step 1 has <code>m</code> options and step 2 has <code>n</code> options, together there are <b>m × n</b> outcomes. A 4-digit PIN: 10×10×10×10 = 10,000.</p>
+
+<h3>Factorial</h3>
+<p><b>n!</b> = n×(n−1)×…×2×1 = the number of ways to order n distinct things. 3! = 6. By definition <b>0! = 1</b>.</p>
+
+<h3>Permutation — order matters</h3>
+<p>Number of ways to arrange <code>r</code> items chosen from <code>n</code>, where order counts:</p>
+<div class="f">P(n, r) = n! / (n − r)!</div>
+<p class="mini">"How many 3-letter passwords from 26 letters, no repeats?" = 26!/23! = 26×25×24 = 15,600.</p>
+
+<h3>Combination — order does NOT matter</h3>
+<p>Number of ways to <em>choose</em> <code>r</code> items from <code>n</code>, order irrelevant:</p>
+<div class="f">C(n, r) = "n choose r" = n! / ( r! · (n − r)! )</div>
+<p class="mini">"How many 2-person teams from 5 people?" = C(5,2) = 10. Team {A,B} = {B,A}, so we divide out the ordering.</p>
+<div class="key"><b>Decision rule:</b> ask "if I swap the order, is it a different result?" <b>Yes → permutation</b> (passwords, race podiums, PINs). <b>No → combination</b> (teams, lottery numbers, poker hands).</div>
+</div>
+
+<details>
+<summary><span class="qid">P5.1</span><span class="qtext">A lottery draws 6 numbers from 49, order irrelevant. What's your chance with one ticket? <span class="tag core">combinations</span></span></summary>
+<div class="ans">
+<p>Order doesn't matter → combination. Total possible tickets:</p>
+<div class="f">C(49, 6) = 49! / (6! · 43!) = 13,983,816</div>
+<p>Your one ticket is 1 of those:</p>
+<div class="f">P(win) = 1 / 13,983,816 ≈ 0.0000000715</div>
+<p>About 1 in 14 million — you're roughly as likely to be struck by lightning this year. This is the intuition for why brute-forcing a large keyspace fails: the "total outcomes" denominator is astronomically large.</p>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">P5.2</span><span class="qtext">The birthday problem: in a room of 23 people, what's the chance two share a birthday? <span class="tag sec">🔒 collisions</span></span></summary>
+<div class="ans">
+<p>Attack it via the complement — "everyone's birthday is different" is far easier to count. Ignore leap years (365 days).</p>
+<p>Person 1 can have any birthday. Person 2 must dodge person 1 (364/365). Person 3 dodges both (363/365), and so on:</p>
+<div class="f left">P(all different) = 365/365 × 364/365 × 363/365 × … × 343/365
+                 ≈ 0.492</div>
+<div class="f">P(at least one shared) = 1 − 0.492 ≈ 0.507  (≈ 51%)</div>
+<p>Surprising! Just 23 people gives a better-than-even chance. The reason: there are C(23,2) = 253 <em>pairs</em>, not 23, and each pair is a chance to collide.</p>
+<div class="sec-note"><b>🔒 This is THE birthday attack.</b> A hash with N possible outputs collides after only ≈ √N random inputs, not N. That's why a 128-bit hash gives only ~64 bits of collision resistance, and why security engineers size hashes assuming an attacker exploits the birthday bound. This single problem underpins hash-collision attacks (e.g., the theory behind the SHA-1 break).</p>
+</div>
+</details>
+</section>
+
+<!-- ========== 6 ========== -->
+<section id="s6">
+<h2>6 · Conditional probability — "given that…"</h2>
+<p class="lead">The most important idea in the whole subject for ML/security. It's how probability updates when you learn new information.</p>
+<div class="card">
+<p><b>P(A ∣ B)</b> reads "probability of A <em>given</em> B" — the chance of A once you already know B happened.</p>
+<div class="f">P(A ∣ B) = P(A ∩ B) / P(B)</div>
+<p>Intuition: knowing B happened <b>shrinks your world</b> down to just the B outcomes. So you ask "within B, how much is also A?" You're rescaling by the size of B.</p>
+<div class="key"><b>Rearranged, this gives the multiplication rule:</b> P(A ∩ B) = P(B) · P(A ∣ B). Two things both happen = (first happens) × (second happens given the first).</div>
+<div class="warn-note"><b>Order matters a lot:</b> P(A∣B) is usually <b>not</b> equal to P(B∣A). P(rain ∣ clouds) is high; P(clouds ∣ rain) is near certain — different numbers. Swapping them is called the <b>base-rate fallacy</b> and it wrecks people reading medical tests and IDS alerts alike (see §8).</div>
+</div>
+
+<details>
+<summary><span class="qid">P6.1</span><span class="qtext">Roll a die. Given the result is even, what's P(it's a 6)? <span class="tag core">conditioning</span></span></summary>
+<div class="ans">
+<p>"Given even" restricts the world from {1,2,3,4,5,6} to just {2,4,6} — 3 outcomes.</p>
+<div class="f">P(6 ∣ even) = 1 / 3</div>
+<p>By formula: P(6 ∩ even)/P(even) = (1/6)/(3/6) = 1/3. The new information tripled the probability of 6 (from 1/6 to 1/3) because it eliminated the odd outcomes.</p>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">P6.2</span><span class="qtext">Draw 2 cards from a deck without replacing. P(both aces)? <span class="tag core">multiplication</span></span></summary>
+<div class="ans">
+<p>"Without replacement" means the second draw depends on the first → chain the multiplication rule.</p>
+<div class="f left">P(1st ace) = 4/52
+P(2nd ace ∣ 1st ace) = 3/51   ← one ace gone, deck now 51
+P(both) = 4/52 × 3/51 = 12/2652 = 1/221 ≈ 0.0045</div>
+<p>If we <em>had</em> replaced the first card, the draws would be independent and it'd be 4/52 × 4/52. The "given" term is what encodes the dependence.</p>
+</div>
+</details>
+</section>
+
+<!-- ========== 7 ========== -->
+<section id="s7">
+<h2>7 · Independence</h2>
+<p class="lead">When one event tells you nothing about another.</p>
+<div class="card">
+<p>A and B are <b>independent</b> if knowing one happened doesn't change the odds of the other:</p>
+<div class="f">P(A ∣ B) = P(A)   ⟺   P(A ∩ B) = P(A) · P(B)</div>
+<p>Coin flips are independent — the coin has no memory, so a run of 10 heads still leaves P(next head) = 0.5. Believing otherwise is the <b>gambler's fallacy</b>.</p>
+<div class="warn-note"><b>Independent ≠ mutually exclusive.</b> These get confused constantly:
+<ul>
+<li><b>Mutually exclusive:</b> can't both happen (roll a 2 AND a 5). Knowing one happened tells you the other <em>didn't</em> — so they're actually <b>highly dependent</b>!</li>
+<li><b>Independent:</b> can both happen, and one says nothing about the other.</li>
+</ul></div>
+</div>
+
+<details>
+<summary><span class="qid">P7.1</span><span class="qtext">A password needs 8 chars, each independently random from 94 printable ASCII. How many passwords? Roughly how many bits of entropy? <span class="tag sec">🔒 entropy</span></span></summary>
+<div class="ans">
+<p>Each character is chosen independently, so multiply:</p>
+<div class="f">94⁸ = 6.10 × 10¹⁵ possible passwords</div>
+<p><b>Entropy</b> in bits = log₂(number of possibilities):</p>
+<div class="f">log₂(94⁸) = 8 × log₂(94) ≈ 8 × 6.55 ≈ 52.4 bits</div>
+<p>Independence is what lets you just multiply per-character choices — and why entropy adds up linearly with length. Add one more character → +6.55 bits, roughly <em>doubling</em> the crack time. This is the mathematical case for length over complexity.</p>
+</div>
+</details>
+</section>
+
+<!-- ========== 8 ========== -->
+<section id="s8">
+<h2>8 · Bayes' theorem — updating belief with evidence</h2>
+<p class="lead">The crown jewel. It flips a conditional you can't measure into one you can. Spam filters, medical tests, threat scoring — all Bayes underneath.</p>
+<div class="card">
+<div class="f">P(A ∣ B) = [ P(B ∣ A) · P(A) ] / P(B)</div>
+<p>In words, using detection language:</p>
+<div class="f left">P(threat ∣ alert) = P(alert ∣ threat) · P(threat)
+                    ─────────────────────────────
+                              P(alert)</div>
+<ul>
+<li><b>P(A)</b> = <b>prior</b> — belief before evidence (base rate).</li>
+<li><b>P(B ∣ A)</b> = <b>likelihood</b> — how well evidence fits the hypothesis (detector's true-positive rate).</li>
+<li><b>P(A ∣ B)</b> = <b>posterior</b> — updated belief after seeing evidence. This is what you want.</li>
+<li><b>P(B)</b> = total probability of the evidence = P(B∣A)P(A) + P(B∣Aᶜ)P(Aᶜ) — the normalizer.</li>
+</ul>
+<div class="key"><b>Law of total probability</b> (the denominator): to get P(B), sum the evidence over every way it can arise — the true way and the false way. It's the "how often does the alarm ring at all" term.</div>
+</div>
+
+<details>
+<summary><span class="qid">P8.1</span><span class="qtext">An IDS is 99% accurate. Only 1 in 10,000 connections is a real attack. An alert fires. What's the chance it's a real attack? <span class="tag sec">🔒 base-rate fallacy</span></span></summary>
+<div class="ans">
+<p>Set it up. "99% accurate" = detects 99% of attacks AND has a 1% false-positive rate.</p>
+<div class="f left">Prior:        P(attack) = 0.0001,  P(benign) = 0.9999
+Likelihood:   P(alert ∣ attack) = 0.99
+False alarm:  P(alert ∣ benign) = 0.01</div>
+<p>Denominator — how often the alert fires at all:</p>
+<div class="f left">P(alert) = 0.99×0.0001 + 0.01×0.9999
+         = 0.000099 + 0.009999 = 0.010098</div>
+<p>Now Bayes:</p>
+<div class="f">P(attack ∣ alert) = 0.000099 / 0.010098 ≈ 0.0098 ≈ <b>1%</b></div>
+<p>Shocking result: a "99% accurate" detector that fires is <b>right only about 1% of the time.</b> Why? Real attacks are so rare (tiny prior) that the flood of false positives from the 9,999 benign connections drowns out the true positives.</p>
+<div class="sec-note"><b>🔒 This is the base-rate fallacy, and it's the #1 reason SOCs drown in alert fatigue.</b> It's the mathematical argument for why raw detection rate is a vanity metric — you must weight by base rate. It's also why analysts stack multiple independent signals: each Bayesian update raises the posterior until an alert is worth a human's time.</p>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">P8.2</span><span class="qtext">A disease affects 1% of people. A test is 90% sensitive (catches sick) and 95% specific (5% false positive). You test positive. Chance you're actually sick? <span class="tag adv">classic Bayes</span></span></summary>
+<div class="ans">
+<div class="f left">Prior:      P(sick) = 0.01,  P(well) = 0.99
+P(+ ∣ sick) = 0.90        P(+ ∣ well) = 0.05
+
+P(+) = 0.90×0.01 + 0.05×0.99 = 0.009 + 0.0495 = 0.0585
+
+P(sick ∣ +) = 0.009 / 0.0585 ≈ 0.154 ≈ 15%</div>
+<p>Even with a "good" test, a positive means only ~15% chance of being sick — because being sick was rare to begin with. Same maths as the IDS: rare priors + any false-positive rate = untrustworthy single positives. Doctors get this wrong in studies; now you won't.</p>
+</div>
+</details>
+</section>
+
+<!-- ========== 9 ========== -->
+<section id="s9">
+<h2>9 · Random variables</h2>
+<p class="lead">Turning random outcomes into numbers you can do maths on.</p>
+<div class="card">
+<p>A <b>random variable (RV)</b> is a rule that assigns a number to each outcome. Written with capitals: <b>X</b>. "Number of heads in 3 flips" is an RV taking values 0,1,2,3.</p>
+<table>
+<tr><th>Type</th><th>Values</th><th>Examples</th></tr>
+<tr><td><b>Discrete</b></td><td>Countable, separate values</td><td>dice roll, # of failed logins, # of packets</td></tr>
+<tr><td><b>Continuous</b></td><td>Any value in a range</td><td>response time, temperature, file size</td></tr>
+</table>
+<div class="key"><b>Why the split matters:</b> discrete RVs use sums (Σ); continuous RVs use integrals (∫). Same ideas, different machinery. For a continuous RV, P(X = one exact value) = 0 — you only ask about ranges like P(X &lt; 5).</div>
+</div>
+</section>
+
+<!-- ========== 10 ========== -->
+<section id="s10">
+<h2>10 · Distributions: PMF, PDF, CDF</h2>
+<p class="lead">A distribution is the full list of "which values, with what probability." Three tools describe it.</p>
+<div class="card">
+<h3>PMF — Probability Mass Function (discrete)</h3>
+<p>Gives P(X = x) for each value. All the masses sum to 1. Example, one fair die:</p>
+<div class="barviz">
+<div class="b" style="height:100%"><span>1/6</span><em>1</em></div>
+<div class="b" style="height:100%"><span>1/6</span><em>2</em></div>
+<div class="b" style="height:100%"><span>1/6</span><em>3</em></div>
+<div class="b" style="height:100%"><span>1/6</span><em>4</em></div>
+<div class="b" style="height:100%"><span>1/6</span><em>5</em></div>
+<div class="b" style="height:100%"><span>1/6</span><em>6</em></div>
+</div>
+
+<h3>PDF — Probability Density Function (continuous)</h3>
+<p>For continuous RVs you can't give each point a probability (there are infinitely many). Instead a <b>density curve</b> where <b>area under the curve = probability</b>. Total area = 1. P(a &lt; X &lt; b) = the area between a and b.</p>
+<div class="warn-note"><b>Density is not probability.</b> A PDF value can be above 1 (a tall narrow spike). Only the <em>area</em> is a probability. This trips up everyone at first.</div>
+
+<h3>CDF — Cumulative Distribution Function (both)</h3>
+<p><b>F(x) = P(X ≤ x)</b> — probability of being at or below x. Always climbs from 0 to 1 left to right. Great for "what's P(X ≤ 5)" or percentiles. P(a &lt; X ≤ b) = F(b) − F(a).</p>
+</div>
+
+<details>
+<summary><span class="qid">P10.1</span><span class="qtext">X = number of heads in 2 fair coin flips. Write the PMF and the CDF. <span class="tag core">distributions</span></span></summary>
+<div class="ans">
+<p>Sample space {HH,HT,TH,TT}, each 1/4. Count heads:</p>
+<table>
+<tr><th>x (heads)</th><th>outcomes</th><th>PMF P(X=x)</th><th>CDF P(X≤x)</th></tr>
+<tr><td>0</td><td>TT</td><td>1/4</td><td>1/4</td></tr>
+<tr><td>1</td><td>HT, TH</td><td>2/4</td><td>3/4</td></tr>
+<tr><td>2</td><td>HH</td><td>1/4</td><td>4/4 = 1</td></tr>
+</table>
+<p>PMF sums to 1 ✓. CDF ends at 1 ✓. The CDF just accumulates the PMF left to right.</p>
+</div>
+</details>
+</section>
+
+<!-- ========== 11 ========== -->
+<section id="s11">
+<h2>11 · Expectation, variance, standard deviation</h2>
+<p class="lead">Two numbers summarize any distribution: where its center is, and how spread out it is.</p>
+<div class="card">
+<h3>Expected value E[X] — the long-run average (the mean)</h3>
+<p>Weight each value by its probability and sum:</p>
+<div class="f">E[X] = Σ x · P(X = x)     (discrete)</div>
+<p>This is literally the "mean" of the whole distribution — where it balances. Over many repeats, your average result converges to E[X] (that's §14).</p>
+
+<h3>Variance Var(X) — average squared distance from the mean</h3>
+<div class="f">Var(X) = E[ (X − μ)² ] = E[X²] − (E[X])²</div>
+<p>Big variance = values scatter far from the mean; small = tightly clustered. The right-hand form (<b>E[X²] − (E[X])²</b>) is the one you compute with.</p>
+
+<h3>Standard deviation σ = √Var(X)</h3>
+<p>Just the square root of variance, so it's back in the <em>original units</em> (variance is in squared units, which is awkward). σ is the everyday "spread" number.</p>
+<div class="key"><b>Tie-back to your mean/median question:</b> E[X] is the theoretical mean. It's powerful but, like the sample mean, it gets dragged by extreme values / heavy tails — the exact fragility we discussed. σ measures how much that scatter is.</div>
+</div>
+
+<details>
+<summary><span class="qid">P11.1</span><span class="qtext">A game: roll a die, win ₹ equal to the number, but pay ₹4 to play. Is it worth playing? <span class="tag core">expected value</span></span></summary>
+<div class="ans">
+<p>Compute expected winnings. Each face 1/6:</p>
+<div class="f">E[X] = (1+2+3+4+5+6)/6 = 21/6 = 3.5</div>
+<p>You expect to win ₹3.5 on average but pay ₹4, so expected <b>net = 3.5 − 4 = −₹0.5</b> per play. Over time you lose 50 paise per game — <b>don't play.</b> This is exactly how casinos and lotteries are designed: negative expected value for you, positive for the house.</p>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">P11.2</span><span class="qtext">Find the variance and standard deviation of a single fair die roll. <span class="tag core">variance</span></span></summary>
+<div class="ans">
+<p>We have μ = E[X] = 3.5. Need E[X²]:</p>
+<div class="f">E[X²] = (1²+2²+3²+4²+5²+6²)/6 = 91/6 ≈ 15.17</div>
+<div class="f">Var(X) = 15.17 − 3.5² = 15.17 − 12.25 = 2.92</div>
+<div class="f">σ = √2.92 ≈ 1.71</div>
+<p>So a die roll centers on 3.5 and typically lands about 1.71 away from it — which fits, since results range 1–6.</p>
+</div>
+</details>
+</section>
+
+<!-- ========== 12 ========== -->
+<section id="s12">
+<h2>12 · The named discrete distributions</h2>
+<p class="lead">Certain patterns show up so often they get names and ready-made formulas. Learn to <em>recognize</em> which one a problem is.</p>
+<div class="card">
+<h3>Bernoulli — one yes/no trial</h3>
+<p>A single trial, success prob <code>p</code>. X = 1 (success) or 0 (fail). E[X]=p, Var=p(1−p). The atom everything else is built from. "Did this one login fail?"</p>
+
+<h3>Binomial — count successes in n independent trials</h3>
+<p>n independent Bernoulli trials, each success prob p. X = number of successes:</p>
+<div class="f">P(X = k) = C(n, k) · pᵏ · (1−p)ⁿ⁻ᵏ</div>
+<p class="mini">E[X] = np, Var = np(1−p). "How many of 100 logins fail if each fails with p=0.02?" → expect np = 2.</p>
+
+<h3>Geometric — trials until the first success</h3>
+<p>Keep trying until the first success. X = the trial number of that first success:</p>
+<div class="f">P(X = k) = (1−p)ᵏ⁻¹ · p</div>
+<p class="mini">E[X] = 1/p. "How many random guesses until the attacker hits the PIN?" If p=1/10000, expect 10,000 tries.</p>
+
+<h3>Poisson — count of rare events in a fixed window</h3>
+<p>Events happen at average rate λ per interval, independently. X = how many occur:</p>
+<div class="f">P(X = k) = (λᵏ · e^(−λ)) / k!</div>
+<p class="mini">E[X] = Var = λ. "Server gets 3 attacks/hour on average — P(exactly 5 this hour)?" The go-to model for packet arrivals, log events, requests/sec.</p>
+</div>
+
+<details>
+<summary><span class="qid">P12.1</span><span class="qtext">A server averages λ=3 attack attempts per hour (Poisson). What's P(exactly 5 this hour)? P(zero)? <span class="tag sec">🔒 Poisson</span></span></summary>
+<div class="ans">
+<div class="f">P(X=5) = 3⁵·e⁻³ / 5! = 243 × 0.0498 / 120 ≈ 0.101 ≈ 10%</div>
+<div class="f">P(X=0) = 3⁰·e⁻³ / 0! = e⁻³ ≈ 0.0498 ≈ 5%</div>
+<p>So a "quiet hour" (zero attempts) happens only ~5% of the time when the baseline rate is 3/hr. Anomaly detectors use exactly this: if you observe a count wildly unlikely under the normal-traffic Poisson model (say 40 attempts when λ=3), you flag it. That's statistical intrusion detection in one line.</p>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">P12.2</span><span class="qtext">An attacker brute-forces a 4-digit PIN, one random guess/minute, no lockout. P(success within the first 5 guesses)? <span class="tag sec">🔒 geometric</span></span></summary>
+<div class="ans">
+<p>p = 1/10000 per guess. Easiest via complement — P(fail all 5):</p>
+<div class="f left">P(fail one) = 9999/10000 = 0.9999
+P(fail 5)   = 0.9999⁵ ≈ 0.9995
+P(success within 5) = 1 − 0.9995 ≈ 0.0005</div>
+<p>Only 0.05% — tiny, because the keyspace dwarfs 5 guesses. But note E[X]=1/p=10,000 guesses on average; at 1/min that's ~7 days of unthrottled guessing to expect a hit. Rate-limiting stretches that to centuries. That's the defense quantified.</p>
+</div>
+</details>
+</section>
+
+<!-- ========== 13 ========== -->
+<section id="s13">
+<h2>13 · Continuous distributions & the Normal (Gaussian)</h2>
+<p class="lead">The bell curve — the single most important distribution in all of statistics and ML.</p>
+<div class="card">
+<h3>Uniform</h3>
+<p>Every value in [a,b] equally likely — a flat PDF. A good random-number generator over [0,1) is uniform. Mean = (a+b)/2.</p>
+
+<h3>Exponential</h3>
+<p>Time <em>between</em> Poisson events. "How long until the next attack?" Memoryless: waiting longer doesn't make the next event more due (relevant to modeling failures & inter-arrival times).</p>
+
+<h3>Normal / Gaussian — N(μ, σ²)</h3>
+<p>The symmetric bell curve, defined by mean μ (center) and σ (spread). Ubiquitous because of the Central Limit Theorem (§14). The <b>68–95–99.7 rule</b>:</p>
+<table>
+<tr><th>Within…</th><th>…of the mean</th><th>Contains</th></tr>
+<tr><td>μ ± 1σ</td><td>one std dev</td><td>≈ 68% of data</td></tr>
+<tr><td>μ ± 2σ</td><td>two std devs</td><td>≈ 95% of data</td></tr>
+<tr><td>μ ± 3σ</td><td>three std devs</td><td>≈ 99.7% of data</td></tr>
+</table>
+<div class="key"><b>Z-score</b> = how many σ a value sits from the mean: <b>z = (x − μ)/σ</b>. A z of +3 means "way out in the tail, only ~0.15% of normal data is this high." This is the beating heart of anomaly detection.</div>
+</div>
+
+<details>
+<summary><span class="qid">P13.1</span><span class="qtext">Normal login times average μ=200ms with σ=30ms. A request takes 320ms. Is it anomalous? <span class="tag sec">🔒 z-score</span></span></summary>
+<div class="ans">
+<div class="f">z = (320 − 200) / 30 = 120/30 = 4.0</div>
+<p>A z-score of <b>4</b> means the request is 4 standard deviations above normal. By the 99.7% rule, essentially everything sits within ±3σ; beyond 4σ is roughly a <b>1-in-15,000</b> event under the normal model. <b>Yes — flag it.</b></p>
+<div class="sec-note"><b>🔒 Caveat you must know:</b> z-score anomaly detection assumes the data is roughly normal and uses the <em>mean</em> — which (per your earlier question) outliers poison. A few injected slow requests inflate μ and σ, hiding future attacks. That's why robust methods swap in <b>median + MAD</b> (median absolute deviation). Same idea, outlier-resistant version — the direct payoff of your mean-vs-median question.</p>
+</div>
+</details>
+</section>
+
+<!-- ========== 14 ========== -->
+<section id="s14">
+<h2>14 · The two big theorems: LLN & CLT</h2>
+<p class="lead">Why averages behave, and why the bell curve is everywhere.</p>
+<div class="card">
+<h3>Law of Large Numbers (LLN)</h3>
+<p>As you repeat an experiment more and more, the <b>sample average converges to the true expected value</b> E[X]. Flip a coin 10 times → maybe 70% heads. Flip 10,000 → very close to 50%. LLN is why empirical probability (§3) works and why casinos always win in the long run.</p>
+
+<h3>Central Limit Theorem (CLT) — the crown jewel of statistics</h3>
+<p><b>If you add up (or average) many independent random variables, the result is approximately Normal — no matter what shape the originals had.</b></p>
+<p>Take averages of dice rolls, exponential wait times, anything — the distribution of those averages becomes a bell curve as the sample size grows. This is <em>why</em> the Normal distribution shows up everywhere in nature and why so much of statistics assumes normality.</p>
+<div class="key"><b>Practical payoff:</b> it lets you put confidence intervals and error bars on averaged measurements (latency, throughput, model accuracy) even when the raw data is weirdly shaped. Almost every "±" you see on a measured average leans on the CLT.</div>
+</div>
+
+<details>
+<summary><span class="qid">P14.1</span><span class="qtext">In one line each: which theorem justifies "test on more samples for a stable accuracy number," and which justifies "the average of many latencies is bell-shaped"? <span class="tag core">concept check</span></span></summary>
+<div class="ans">
+<ul>
+<li><b>More samples → stable number:</b> Law of Large Numbers. Your measured accuracy converges to the true accuracy as the test set grows.</li>
+<li><b>Average is bell-shaped:</b> Central Limit Theorem. The distribution of the sample mean tends to Normal regardless of the raw latency distribution.</li>
+</ul>
+</div>
+</details>
+</section>
+
+<!-- ========== 15 ========== -->
+<section id="s15">
+<h2>15 · Multiple variables: joint, marginal, covariance, correlation</h2>
+<p class="lead">Real data has many variables at once. How do they move together?</p>
+<div class="card">
+<ul>
+<li><b>Joint probability</b> P(X, Y) — chance of X and Y taking specific values together.</li>
+<li><b>Marginal</b> — probability of one variable alone, obtained by summing the joint over the other ("collapsing" a table's row/column totals).</li>
+<li><b>Conditional</b> P(Y ∣ X) — §6 again, now between two variables.</li>
+</ul>
+<h3>Covariance — do they move together?</h3>
+<div class="f">Cov(X, Y) = E[(X − μₓ)(Y − μᵧ)]</div>
+<p>Positive = they rise together; negative = one rises as the other falls; ~0 = no linear relationship. But its size depends on units, so it's hard to read directly.</p>
+<h3>Correlation — covariance, normalized to [−1, +1]</h3>
+<div class="f">ρ = Cov(X, Y) / (σₓ · σᵧ)</div>
+<p>+1 = perfect positive line, −1 = perfect negative, 0 = no <em>linear</em> link. Unitless and comparable.</p>
+<div class="warn-note"><b>Correlation ≠ causation</b>, and ρ only catches <em>linear</em> patterns — two variables can be strongly related (e.g. Y = X²) yet have ρ ≈ 0. Also, <b>independent ⇒ uncorrelated, but uncorrelated ⇏ independent.</b></div>
+<div class="sec-note"><b>🔒 In ML security:</b> feature correlation is how models learn — and how they're attacked. Adversarial examples nudge correlated features just enough to flip a prediction. Understanding which features co-vary is step one in both building and breaking classifiers.</div>
+</div>
+</section>
+
+<!-- ========== 16 ========== -->
+<section id="s16">
+<h2>16 · Advanced topics for AI / ML security</h2>
+<p class="lead">The stuff that separates "did a stats course" from "can reason about ML systems." Enough to know what each is and why it matters.</p>
+
+<div class="card">
+<h3>Markov chains <span class="tag adv">advanced</span></h3>
+<p>A system that hops between states where <b>the next state depends only on the current one</b>, not the full history (the "memoryless" / Markov property). Described by a matrix of transition probabilities.</p>
+<p class="mini">🔒 Used to model attacker behavior (attack-graph state transitions), for anomaly detection in command sequences, and historically in Markov-chain password guessing that predicts the next char from the current one.</p>
+</div>
+
+<div class="card">
+<h3>Information theory: entropy <span class="tag adv">advanced</span></h3>
+<p>Shannon entropy measures <b>uncertainty / information content</b> of a distribution:</p>
+<div class="f">H(X) = − Σ P(x) · log₂ P(x)   (bits)</div>
+<p>Max entropy = all outcomes equally likely (maximum unpredictability). Low entropy = predictable.</p>
+<div class="sec-note"><b>🔒 Everywhere in security:</b> password strength <em>is</em> entropy (§7). High-entropy byte streams flag encryption/packing in malware analysis. Weak RNGs = low entropy = predictable keys = broken crypto. Entropy is one of the most security-relevant concepts on this page — worth a deep dive of its own.</p>
+</div>
+
+<div class="card">
+<h3>Estimation: MLE vs Bayesian <span class="tag adv">advanced</span></h3>
+<ul>
+<li><b>Maximum Likelihood Estimation (MLE):</b> pick the parameters that make the observed data most probable. "Which coin bias p best explains 7 heads in 10 flips?" → p=0.7. The workhorse of fitting models.</li>
+<li><b>Bayesian estimation:</b> start with a prior belief, update it with data via Bayes (§8) to get a posterior <em>distribution</em> over parameters — not just one number. Gives you uncertainty, not just an estimate.</li>
+</ul>
+<p class="mini">🔒 Modern ML training is essentially large-scale MLE/Bayesian optimization; understanding it is how you reason about model poisoning, membership inference, and where a model's confidence is trustworthy.</p>
+</div>
+
+<div class="card">
+<h3>Other terms you'll meet</h3>
+<ul>
+<li><b>i.i.d.</b> — "independent and identically distributed." The standing assumption behind most ML: samples are independent and drawn from the same distribution. Attacks often work by <em>violating</em> it (distribution shift).</li>
+<li><b>Likelihood vs probability</b> — probability: fixed model, varying data. Likelihood: fixed data, varying model parameters. Same formula read two directions.</li>
+<li><b>Conditional independence</b> — X and Y independent <em>once you know Z</em>. The core assumption of the Naïve Bayes classifier (a real spam filter).</li>
+</ul>
+</div>
+
+<details>
+<summary><span class="qid">P16.1</span><span class="qtext">A password is 4 lowercase letters chosen uniformly (26 options each). What's its entropy in bits? What does that number mean for an attacker? <span class="tag sec">🔒 entropy</span></span></summary>
+<div class="ans">
+<p>Uniform over 26⁴ possibilities. Entropy:</p>
+<div class="f">H = log₂(26⁴) = 4 × log₂(26) ≈ 4 × 4.70 ≈ 18.8 bits</div>
+<p>18.8 bits ≈ 26⁴ = 456,976 possibilities. An attacker needs on average <b>half</b> the keyspace to brute force it: ~228,000 guesses. At a modern GPU's billions of guesses/sec, that's <b>instant</b>. Conclusion: 18.8 bits is trivially weak — you want 70+ bits, which is why length and character variety (raising entropy) matter so much. This connects §7, §12, and §16 into one practical judgment.</p>
+</div>
+</details>
+</section>
+
+<!-- ========== 17 ========== -->
+<section id="s17">
+<h2>17 · One-page cheat sheet</h2>
+<div class="card">
+<table>
+<tr><th>Concept</th><th>Formula</th><th>Use when</th></tr>
+<tr><td>Complement</td><td>P(Aᶜ) = 1 − P(A)</td><td>"at least one", "not"</td></tr>
+<tr><td>Addition</td><td>P(A∪B) = P(A)+P(B)−P(A∩B)</td><td>"A or B"</td></tr>
+<tr><td>Conditional</td><td>P(A∣B) = P(A∩B)/P(B)</td><td>"given that B"</td></tr>
+<tr><td>Multiplication</td><td>P(A∩B) = P(A)·P(B∣A)</td><td>"A and B"</td></tr>
+<tr><td>Independence</td><td>P(A∩B) = P(A)·P(B)</td><td>events unrelated</td></tr>
+<tr><td>Bayes</td><td>P(A∣B) = P(B∣A)P(A)/P(B)</td><td>flip the conditional / update belief</td></tr>
+<tr><td>Permutation</td><td>n!/(n−r)!</td><td>choose r, order matters</td></tr>
+<tr><td>Combination</td><td>n!/(r!(n−r)!)</td><td>choose r, order irrelevant</td></tr>
+<tr><td>Expected value</td><td>E[X] = Σ x·P(x)</td><td>long-run average</td></tr>
+<tr><td>Variance</td><td>E[X²] − (E[X])²</td><td>spread</td></tr>
+<tr><td>Binomial</td><td>C(n,k)pᵏ(1−p)ⁿ⁻ᵏ</td><td>k successes in n trials</td></tr>
+<tr><td>Poisson</td><td>λᵏe⁻ᵏ/k!</td><td>rare events per interval</td></tr>
+<tr><td>Geometric</td><td>(1−p)ᵏ⁻¹p</td><td>trials to first success</td></tr>
+<tr><td>Z-score</td><td>(x−μ)/σ</td><td>how anomalous a value is</td></tr>
+<tr><td>Entropy</td><td>−Σ P(x)log₂P(x)</td><td>uncertainty / password strength</td></tr>
+</table>
+<div class="key"><b>The mastery test:</b> read a word problem and instantly know (1) is order relevant? (2) are events independent? (3) do I want P(A∣B) or P(B∣A)? (4) which named distribution is this? Get those four reflexes and the rest is arithmetic.</div>
+</div>
+</section>
+
+<footer>
+Folder: <code>RoadMap/subject-notes</code> · Built from zero → ML-ready, with a cybersecurity lens throughout. Next natural step: apply this in <code>scipy.stats</code> / <code>numpy.random</code>, then into anomaly detection and adversarial ML. Ties back to your mean-vs-median-vs-mode question (§11, §13).
+</footer>
+
+</div>
+</body>
+</html>
