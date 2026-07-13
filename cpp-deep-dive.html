@@ -266,6 +266,40 @@ max(2.0, 1.0);   // and separately max&lt;double&gt;</div>
 <tr><td><code>set</code>/<code>unordered_set</code></td><td>same as maps</td><td>same</td><td>unique elements, membership testing</td></tr>
 </table>
 <div class="key"><b>Default to <code>vector</code>.</b> Contiguous memory is cache-friendly, which usually beats theoretically-better data structures in practice. Reach for others only when you have a specific access pattern that demands it.</div>
+
+<details>
+<summary><span class="qid">10.1</span><span class="qtext">How <code>vector</code> actually works (size vs capacity, and why it grows)</span></summary>
+<div class="ans">
+<p><code>std::vector</code> is just the <b>manually-managed dynamic array from C</b> (the <code>malloc</code>/<code>realloc</code>/<code>free</code> dance) wrapped in a class that does it for you — safely, via RAII. Internally it holds three things: a pointer to a heap buffer, a <b>size</b> (how many elements you've stored), and a <b>capacity</b> (how many the buffer can hold before it must grow).</p>
+<div class="f">std::vector&lt;int&gt; v;      // size 0, capacity 0
+v.push_back(1);          // size 1, capacity 1
+v.push_back(2);          // size 2, capacity 2
+v.push_back(3);          // size 3, capacity 4  &lt;- reallocated &amp; doubled
+std::cout &lt;&lt; v.size() &lt;&lt; " " &lt;&lt; v.capacity();</div>
+<p><b>What happens on <code>push_back</code> when it's full:</b></p>
+<ol>
+<li>Allocate a <b>new, bigger</b> buffer (implementations typically <b>double</b> the capacity).</li>
+<li><b>Move/copy</b> every existing element into it.</li>
+<li><b>Free</b> the old buffer, update the pointer.</li>
+</ol>
+<p>That single <code>push_back</code> is O(n) — but because capacity <em>doubles</em>, reallocation happens rarely, so the <b>average</b> (amortised) cost per push is O(1). That doubling strategy is the whole trick.</p>
+<div class="key"><b>Practical wins:</b> if you know the final size, call <code>v.reserve(n)</code> once — it pre-allocates so you get <b>zero</b> reallocations. And <code>size()</code> = elements you have; <code>capacity()</code> = room before the next grow. They're different numbers on purpose.</div>
+<div class="sec-note"><b>Security tie-in.</b> That "copy everything to a new buffer" step is exactly why <b>iterators/pointers into a vector become dangling after a <code>push_back</code></b> — the old buffer is freed. Holding a pointer across a growth is a <b>use-after-free</b>. This is the safe, automatic version of the raw <code>realloc</code> pointer-invalidation trap from the C notes (§7).</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">10.2</span><span class="qtext">The one you'll actually hold data in: <code>vector</code> vs <code>array</code> vs raw C array</span></summary>
+<div class="ans">
+<table>
+<tr><th></th><th>Size</th><th>Memory</th><th>Frees itself?</th><th>Use</th></tr>
+<tr><td>C array <code>int a[16]</code></td><td>fixed, compile-time</td><td>stack</td><td>n/a</td><td>tiny fixed buffers</td></tr>
+<tr><td><code>std::array&lt;int,16&gt;</code></td><td>fixed, compile-time</td><td>stack</td><td>n/a</td><td>fixed size + STL niceties</td></tr>
+<tr><td><code>std::vector&lt;int&gt;</code></td><td><b>grows at runtime</b></td><td>heap</td><td><b>yes (RAII)</b></td><td><b>your default</b></td></tr>
+</table>
+<p>Remember your <code>arr[16]</code> overflow bug? A <code>vector</code> would have grown instead of writing out of bounds — that's the safety you're buying.</p>
+</div>
+</details>
 </section>
 
 <section id="s11">
@@ -279,6 +313,33 @@ auto it = std::find(v.begin(), v.end(), 42);
 if (it != v.end()) { /* found */ }
 for (const auto& x : v) { /* range-based for, cleanest loop */ }</div>
 <div class="key"><b>Iterator invalidation</b> is a key gotcha: modifying a container (e.g. <code>push_back</code> causing a vector to reallocate) can invalidate existing iterators/pointers into it — a use-after-free in disguise. Don't hold iterators across mutations.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">11.2</span><span class="qtext">Lambdas — anonymous functions you can write inline <span class="tag modern">MODERN</span></span></summary>
+<div class="ans">
+<p>A <b>lambda</b> is a function with no name, written right where you use it — perfect for passing behaviour to STL algorithms (the "what to compare / what to keep" logic). Introduced in C++11; you'll see them constantly in modern code.</p>
+<div class="f">// [capture](params) -> returnType { body }
+auto add = [](int a, int b) { return a + b; };
+add(2, 3);                                   // 5
+
+// sort descending by passing a comparison lambda
+std::sort(v.begin(), v.end(),
+          [](int a, int b) { return a &gt; b; });
+
+// keep only values &gt; threshold
+int threshold = 10;
+std::count_if(v.begin(), v.end(),
+              [threshold](int x){ return x &gt; threshold; });</div>
+<p><b>The <code>[ ]</code> is the capture list</b> — it's how the lambda grabs variables from the surrounding scope (this is what makes it a <em>closure</em>, not just a function):</p>
+<ul>
+<li><code>[ ]</code> — capture nothing.</li>
+<li><code>[x]</code> — capture <code>x</code> <b>by value</b> (a copy).</li>
+<li><code>[&amp;x]</code> — capture <code>x</code> <b>by reference</b> (the original).</li>
+<li><code>[=]</code> / <code>[&amp;]</code> — capture everything used, by value / by reference.</li>
+</ul>
+<div class="sec-note"><b>Gotcha:</b> capturing by reference <code>[&amp;]</code> and then using the lambda <em>after</em> the referenced variable dies = a <b>dangling reference</b> (use-after-free again). If the lambda outlives the scope (stored, returned, run later on a thread), capture by value.</div>
 </div>
 </details>
 </section>

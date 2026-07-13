@@ -88,7 +88,7 @@
   <a href="#s6">6. Comprehensions</a><a href="#s7">7. Functions deep</a><a href="#s8">8. Decorators</a>
   <a href="#s9">9. Generators</a><a href="#s10">10. OOP & dunders</a><a href="#s11">11. Exceptions</a>
   <a href="#s12">12. Modules/venv</a><a href="#s13">13. The GIL</a><a href="#s14">14. Async</a>
-  <a href="#s15">15. Memory/GC</a><a href="#s16">16. Security pitfalls</a><a href="#s17">17. Pythonic style</a>
+  <a href="#s15">15. Memory/GC</a><a href="#s16">16. Security pitfalls</a><a href="#s17">17. Pythonic style</a><a href="#s18">18. Modern Python (3.8+)</a>
 </nav>
 
 <section id="s0">
@@ -488,6 +488,76 @@ b = None      # refcount = 0 -> freed immediately</div>
 </ul>
 <div class="key">Run <code>python -m this</code> once — "The Zen of Python." It genuinely guides how to write idiomatic code.</div>
 </div>
+</section>
+
+<section id="s18">
+<h2>18 · Modern Python you should know (3.8+)</h2>
+<p class="lead">Features that appear all over current code and CTF/tooling scripts — worth knowing so you're not confused when you read them.</p>
+
+<details>
+<summary><span class="qid">18.1</span><span class="qtext"><code>@dataclass</code> — structs without the boilerplate</span></summary>
+<div class="ans">
+<p>A <code>dataclass</code> auto-generates <code>__init__</code>, <code>__repr__</code>, and <code>__eq__</code> for a class that mainly holds data — so you stop writing repetitive constructors. (This is the deliberate use of the dunders from §10.)</p>
+<div class="f">from dataclasses import dataclass
+
+@dataclass
+class Host:
+    ip: str
+    port: int
+    open: bool = False        # default value
+
+h = Host("192.168.1.1", 80)
+print(h)          # Host(ip='192.168.1.1', port=80, open=False)  &lt;- free __repr__
+h == Host("192.168.1.1", 80)   # True  &lt;- free __eq__</div>
+<div class="key">Reach for it any time you'd otherwise write a class whose <code>__init__</code> just assigns <code>self.x = x</code> a bunch of times. Great for modelling scan results, config, packets.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">18.2</span><span class="qtext">Walrus operator <code>:=</code> — assign inside an expression (3.8)</span></summary>
+<div class="ans">
+<p><code>:=</code> assigns <b>and</b> returns a value in the same breath, so you can compute-and-test in one line — handy in loops and comprehensions.</p>
+<div class="f">// read a file in chunks until empty
+while (chunk := f.read(1024)):
+    process(chunk)
+
+// avoid calling len() twice
+if (n := len(data)) &gt; 1000:
+    print(f"too big: {n}")</div>
+<div class="sec-note"><b>Don't overuse it.</b> It's for removing a genuinely duplicated call or an awkward pre-read. If it hurts readability, use a normal assignment — Python prizes clarity.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">18.3</span><span class="qtext"><code>match</code> / <code>case</code> — structural pattern matching (3.10)</span></summary>
+<div class="ans">
+<p>Python's <code>match</code> is far more than a C-style <code>switch</code> — it can <b>destructure</b> and match the <em>shape</em> of data, not just compare values.</p>
+<div class="f">def handle(packet):
+    match packet:
+        case {"type": "syn"}:            # dict with this key/value
+            return "start handshake"
+        case {"type": "data", "len": n}: # bind n from the data
+            return f"data of {n} bytes"
+        case [first, *rest]:             # a list; bind head/tail
+            return f"list starting {first}"
+        case _:                          # default (wildcard)
+            return "unknown"</div>
+<div class="key">Best when you're branching on the <b>structure</b> of parsed input (JSON, packets, ASTs, command args). For a simple value check, a plain <code>if/elif</code> or a dict lookup is still cleaner.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">18.4</span><span class="qtext">Type hints that actually help (3.9+ syntax)</span></summary>
+<div class="ans">
+<p>You saw hints in §17 — here's the modern, cleaner syntax you'll see in real code (no more importing <code>List</code>/<code>Dict</code> from <code>typing</code>):</p>
+<div class="f">def scan(ports: list[int]) -> dict[int, bool]:
+    ...
+
+def find(host: str | None) -> int | None:   // "X or None" = optional
+    ...</div>
+<div class="key">Hints don't change runtime behaviour — Python ignores them. Their value is tooling: <code>mypy</code>/<code>pyright</code> catch type bugs before you run, and editors autocomplete better. Increasingly expected in professional/security codebases.</div>
+</div>
+</details>
 </section>
 
 <footer>

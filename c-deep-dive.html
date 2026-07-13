@@ -343,6 +343,31 @@ free(p)    -> library marks chunk free, may merge neighbors, rarely returns memo
 <div class="sec-note"><b>Why this matters for you:</b> heap exploitation (UAF, double-free, heap overflow) is a real OSCP/CTF category. Understanding <i>why</i> malloc's internal bookkeeping makes these dangerous — not just "don't do it" — is what separates memorizing a rule from actually understanding the exploit primitive.</div>
 </div>
 </details>
+
+<details>
+<summary><span class="qid">7.4</span><span class="qtext">Building a growable array by hand — the "poor man's <code>vector</code>"</span></summary>
+<div class="ans">
+<p>C has <b>no <code>vector</code></b> — that's a C++ thing. When you need an array that grows at runtime, you build it yourself with <code>malloc</code> + <code>realloc</code>. Doing this once shows you exactly what C++'s <code>std::vector</code> does <em>for</em> you.</p>
+<div class="f left">int *arr = malloc(cap * sizeof(int));  // start with some capacity
+int size = 0, cap = 4;
+
+void push(int x) {
+    if (size == cap) {           // full? grow
+        cap *= 2;                // double the capacity
+        arr = realloc(arr, cap * sizeof(int));
+    }
+    arr[size++] = x;
+}
+// ... when done:
+free(arr);</div>
+<ul>
+<li><b>size</b> = how many you've stored; <b>cap</b> = how many fit before you must grow. (Same two numbers <code>vector</code> tracks.)</li>
+<li><b>Doubling</b> the capacity means reallocation is rare, so pushing is <b>amortised O(1)</b> — the exact trick <code>std::vector</code> uses.</li>
+<li>You must <code>free()</code> it yourself. C++'s <code>vector</code> frees automatically (RAII) — that's the safety you gain by moving to C++.</li>
+</ul>
+<div class="sec-note"><b>Two traps:</b> (1) <code>realloc</code> may move the block to a new address, so <b>any old pointer into <code>arr</code> is now dangling</b> — always use the returned pointer. (2) Assigning <code>realloc</code>'s result straight back onto <code>arr</code> leaks memory if it fails and returns <code>NULL</code>; robust code uses a temp pointer. This manual danger is precisely <em>why</em> <code>vector</code> exists.</div>
+</div>
+</details>
 </section>
 
 <section id="s8">

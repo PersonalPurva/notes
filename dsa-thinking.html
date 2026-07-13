@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA & Logical Thinking — Build the Problem-Solver's Brain · Study Notes</title>
+<style>
+  :root{
+    --bg:#0b0f17; --bg2:#111826; --card:#141d2e; --card2:#172238;
+    --ink:#e7eefc; --muted:#9fb0cc; --line:#243450;
+    --accent:#37e0a6; --accent2:#5aa9ff; --warn:#ffb454; --red:#ff6b81; --green:#37e0a6; --purple:#9b8cff; --gold:#ffd166;
+    --mono:"Cascadia Code","Fira Code",Consolas,monospace;
+    --sans:"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0f17,#0d1322 60%,#0b0f17);
+    color:var(--ink);font-family:var(--sans);line-height:1.65;font-size:16px}
+  a{color:var(--accent2)}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 90px}
+  header.top{padding:34px 26px;border-radius:18px;
+    background:radial-gradient(900px 300px at 10% -20%,rgba(55,224,166,.16),transparent),
+               radial-gradient(700px 300px at 110% 0%,rgba(90,169,255,.18),transparent),var(--card);
+    border:1px solid var(--line);margin-bottom:22px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+  h1{margin:.25em 0 .15em;font-size:30px;line-height:1.2}
+  .sub{color:var(--muted);font-size:15px}
+  .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
+  .chip b{color:var(--accent)}
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(11,15,23,.9);
+    backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;
+    padding:10px 12px;margin-bottom:24px;display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto}
+  nav.toc a{font-size:12.5px;text-decoration:none;color:var(--muted);
+    padding:6px 10px;border-radius:8px;border:1px solid transparent}
+  nav.toc a:hover{color:var(--ink);border-color:var(--line);background:var(--bg2)}
+  section{margin:34px 0}
+  h2{font-size:23px;border-left:4px solid var(--accent);padding-left:12px;margin-bottom:6px}
+  h3{font-size:18px;color:var(--accent2);margin:22px 0 6px}
+  .lead{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+  details[open]{border-color:var(--accent2)}
+  summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+  summary::-webkit-details-marker{display:none}
+  summary:hover{background:var(--card2)}
+  .qid{font-family:var(--mono);color:var(--green);flex:0 0 auto;min-width:70px}
+  .qtext{color:var(--ink);font-weight:600}
+  .ans{padding:2px 18px 18px 18px;border-top:1px dashed var(--line);color:var(--ink)}
+  .ans p{margin:10px 0}
+  .ans ul,.ans ol{margin:8px 0 8px 2px;padding-left:22px}
+  .ans li{margin:5px 0}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:6px;
+    border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
+  .tag.easy{color:var(--green);border-color:rgba(55,224,166,.4)}
+  .tag.med{color:var(--gold);border-color:rgba(255,209,102,.4)}
+  .tag.hard{color:var(--red);border-color:rgba(255,107,129,.4)}
+  .tag.sec{color:var(--red);border-color:rgba(255,107,129,.4)}
+  .f{font-family:var(--mono);background:var(--bg2);border:1px solid var(--line);
+    border-radius:8px;padding:12px 14px;margin:10px 0;color:var(--ink);overflow-x:auto;font-size:14px;white-space:pre;line-height:1.5}
+  .key{background:linear-gradient(0deg,rgba(55,224,166,.08),transparent);border-left:3px solid var(--accent);
+    padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;color:var(--ink)}
+  .key b{color:var(--accent)}
+  .sec-note{background:rgba(255,107,129,.07);border-left:3px solid var(--red);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+  .sec-note b{color:var(--red)}
+  .warn-note{background:rgba(255,180,84,.08);border-left:3px solid var(--warn);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+  .warn-note b{color:var(--warn)}
+  code{font-family:var(--mono);background:var(--bg2);padding:1px 6px;border-radius:5px;font-size:.92em;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);color:var(--accent);font-family:var(--mono);font-size:12px;letter-spacing:.5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:680px){.grid2{grid-template-columns:1fr}}
+  .step{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14.5px}
+  .num{color:var(--green);font-weight:700}
+  .signal{background:var(--card2);border:1px dashed var(--accent2);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:14.5px}
+  .signal b{color:var(--accent2)}
+  .plist{list-style:none;padding:0;margin:8px 0}
+  .plist li{padding:7px 12px;margin:6px 0;background:var(--bg2);border:1px solid var(--line);border-radius:8px;font-size:14px}
+  .plist a{text-decoration:none}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .mini{font-size:13px;color:var(--muted)}
+  .backlink{display:inline-block;margin-bottom:10px;font-family:var(--mono);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a class="backlink" href="index.html">&larr; back to Subject Notes</a>
+
+<header class="top">
+  <div class="kicker">Computer Science · DSA & Problem Solving</div>
+  <h1>DSA &amp; Logical Thinking — Build the Problem-Solver's Brain</h1>
+  <p class="sub">Not a list of algorithms to memorise. This page teaches the <em>thinking</em>: how to attack any problem, how to spot which pattern fits, and how to turn a slow brute force into a fast solution. Each pattern comes with the <b>signal</b> that triggers it, a reusable template, and a curated LeetCode set (easy&rarr;hard). Click any box for the approach.</p>
+  <div class="meta">
+    <span class="chip">Start: <b>brute force</b></span>
+    <span class="chip">End: <b>pattern fluency</b></span>
+    <span class="chip">Style: <b>think, then look</b></span>
+    <span class="chip">Angle: <b>cybersecurity</b></span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#s1">1. What problem-solving is</a>
+  <a href="#s2">2. The universal method</a>
+  <a href="#s3">3. Brute force → generate</a>
+  <a href="#s4">4. Big-O from zero</a>
+  <a href="#s5">5. Constraints tell you the algorithm</a>
+  <a href="#s6">6. Pattern recognition</a>
+  <a href="#p1">7. Arrays & Hashing</a>
+  <a href="#p2">8. Two Pointers</a>
+  <a href="#p3">9. Sliding Window</a>
+  <a href="#p4">10. Binary Search</a>
+  <a href="#p5">11. Stack</a>
+  <a href="#p6">12. Linked List</a>
+  <a href="#p7">13. Recursion & Backtracking</a>
+  <a href="#p8">14. Trees (BFS/DFS)</a>
+  <a href="#p9">15. Graphs</a>
+  <a href="#p10">16. Dynamic Programming</a>
+  <a href="#p11">17. Greedy</a>
+  <a href="#p12">18. Bit Manipulation</a>
+  <a href="#stl">19. C++ STL for DSA</a>
+  <a href="#plan">20. How to practice</a>
+  <a href="#cheat">21. Cheat sheet</a>
+</nav>
+
+<div class="key">
+<b>How to use this page.</b> Sections 1–6 are the <b>thinking</b> — read them in order, they carry the whole page. Sections 7–18 are the <b>patterns</b> — one signal + one template + a few problems each. <b>Rule: for every problem, write the approach in plain English first, try the brute force, THEN open the box.</b> Looking before you struggle teaches you nothing.
+</div>
+
+<!-- ===== 1 ===== -->
+<section id="s1">
+<h2>1 · What problem-solving actually is</h2>
+<p class="lead">The skill isn't knowing answers. It's a repeatable loop.</p>
+<div class="card">
+<p><b>Every good solver runs the same loop — they just run it fast:</b></p>
+<div class="step"><span class="num">1.</span> <b>Understand</b> — restate the problem in your own words. What's the input, output, and the exact rule?</div>
+<div class="step"><span class="num">2.</span> <b>Example</b> — do one small case <em>by hand</em>. Watch what your brain does — that IS the algorithm.</div>
+<div class="step"><span class="num">3.</span> <b>Brute force</b> — the dumb, obviously-correct solution. Always get this first. A slow correct answer beats a fast wrong one.</div>
+<div class="step"><span class="num">4.</span> <b>Find the waste</b> — where is the brute force repeating work or checking things it doesn't need to?</div>
+<div class="step"><span class="num">5.</span> <b>Optimise</b> — remove that waste with a data structure or a pattern (that's what sections 7–18 are).</div>
+<div class="step"><span class="num">6.</span> <b>Test edges</b> — empty input, one element, all-same, negatives, overflow.</div>
+</div>
+<div class="key"><b>The mindset shift.</b> Beginners try to jump straight to the clever answer and freeze when it doesn't come. Strong solvers <b>always</b> start dumb and <em>improve</em>. You are never stuck if you can write the brute force — you always have a starting point.</div>
+</section>
+
+<!-- ===== 2 ===== -->
+<section id="s2">
+<h2>2 · The universal method (UMPIRE)</h2>
+<p class="lead">A checklist so you never stare at a blank screen.</p>
+<div class="card">
+<table>
+<tr><th>Step</th><th>Ask yourself</th></tr>
+<tr><td><b>U</b>nderstand</td><td>Inputs? Outputs? Constraints? Can inputs be empty/negative/duplicated?</td></tr>
+<tr><td><b>M</b>atch</td><td>What does this <em>look</em> like? Sorted array → binary search / two pointers. "Contiguous" → sliding window. "All combinations" → backtracking.</td></tr>
+<tr><td><b>P</b>lan</td><td>Write the steps in plain English / pseudocode. No syntax yet.</td></tr>
+<tr><td><b>I</b>mplement</td><td>Now translate the plan to code.</td></tr>
+<tr><td><b>R</b>eview</td><td>Dry-run your own code on the hand example. Off-by-one? Bounds?</td></tr>
+<tr><td><b>E</b>valuate</td><td>Time & space complexity. Can it be better? Do edges pass?</td></tr>
+</table>
+</div>
+<div class="key"><b>Most failure happens at U and M</b>, not implementation. If you can name the pattern, the code is usually easy. That's why this whole page is organised around <b>recognising patterns</b>, not memorising code.</div>
+</section>
+
+<!-- ===== 3 ===== -->
+<section id="s3">
+<h2>3 · The big one: brute force → <em>generate</em>, not search</h2>
+<p class="lead">The single most useful thinking upgrade — and the one that started this page.</p>
+<div class="card">
+<p>Take the "consecutive-digit numbers from 10 to 10⁹" problem. The instinct is to <b>loop through every number and test it</b>:</p>
+<div class="f">for i in 10 .. 1,000,000,000:      // a BILLION checks
+    if digits(i) are consecutive:
+        keep i</div>
+<p>Correct, but it does ~10⁹ units of work. Now ask the key question:</p>
+<div class="signal"><b>"What structure do the answers have? Can I build them directly instead of searching for them?"</b></div>
+<p>A consecutive-digit number is fully decided by its <b>top digit</b> and its <b>length</b>. So you <em>construct</em> the ~44 valid ones and never touch the other billion:</p>
+<div class="f">for length in 2 .. 10:
+    for top in (length-1) .. 9:      // ~44 iterations total
+        build the number digit by digit
+        if in range: keep it</div>
+</div>
+<div class="grid2">
+<div class="card"><b>Search</b><br><span class="mini">Check every candidate, keep the good ones.</span><br>Work ∝ size of the <em>space</em> (10⁹).</div>
+<div class="card"><b>Generate</b><br><span class="mini">Directly build only the valid ones.</span><br>Work ∝ number of <em>answers</em> (44).</div>
+</div>
+<div class="key"><b>Carry this everywhere.</b> Whenever a range explodes, stop and ask if the answers have structure you can exploit. Search vs. generate is the difference between a brute-forcer and an engineer — and it's exactly the reasoning DSA trains.</div>
+</section>
+
+<!-- ===== 4 ===== -->
+<section id="s4">
+<h2>4 · Big-O from absolute zero</h2>
+<p class="lead">A way to compare "how much work" without a stopwatch.</p>
+<div class="card">
+<p><b>Big-O answers one question: as the input grows, how fast does the work grow?</b> We ignore constants and small terms — only the growth shape matters.</p>
+<table>
+<tr><th>Notation</th><th>Name</th><th>n=1,000 does…</th><th>Typical source</th></tr>
+<tr><td>O(1)</td><td>constant</td><td>1 step</td><td>hash lookup, array index, math</td></tr>
+<tr><td>O(log n)</td><td>logarithmic</td><td>~10 steps</td><td>binary search, balanced tree</td></tr>
+<tr><td>O(n)</td><td>linear</td><td>1,000</td><td>one loop over the input</td></tr>
+<tr><td>O(n log n)</td><td>linearithmic</td><td>~10,000</td><td>good sorting, sort-then-scan</td></tr>
+<tr><td>O(n²)</td><td>quadratic</td><td>1,000,000</td><td>nested loop, all pairs</td></tr>
+<tr><td>O(2ⁿ)</td><td>exponential</td><td>astronomical</td><td>try every subset / brute-force recursion</td></tr>
+<tr><td>O(n!)</td><td>factorial</td><td>impossible</td><td>every permutation</td></tr>
+</table>
+</div>
+<div class="key"><b>Rules of thumb.</b> Nested loops multiply (loop in a loop = n²). Sequential loops add (still O(n)). Halving the problem each step = log n. Recursion that branches twice = 2ⁿ unless you cache.</div>
+<div class="sec-note"><b>Security lens.</b> Complexity is an attack surface. An <b>algorithmic-complexity DoS</b> feeds crafted input that pushes an O(n) operation to O(n²) — e.g. hash-collision floods turning a hash table into a linked list, or catastrophic-backtracking regex (ReDoS). Knowing Big-O is how you both write safe code and spot where to hit it.</div>
+</section>
+
+<!-- ===== 5 ===== -->
+<section id="s5">
+<h2>5 · Constraints tell you the algorithm</h2>
+<p class="lead">The problem's limits are a cheat sheet for which complexity you're allowed.</p>
+<div class="card">
+<p>Assume ~10⁸ simple operations per second. Read the max input size <code>n</code> and work backwards:</p>
+<table>
+<tr><th>n up to…</th><th>Allowed complexity</th><th>So think…</th></tr>
+<tr><td>≤ 10–12</td><td>O(n!), O(2ⁿ)</td><td>permutations / subsets / full backtracking</td></tr>
+<tr><td>≤ 20–25</td><td>O(2ⁿ)</td><td>bitmask over subsets</td></tr>
+<tr><td>≤ 500</td><td>O(n³)</td><td>triple loop / interval DP</td></tr>
+<tr><td>≤ 5,000</td><td>O(n²)</td><td>nested loop / basic DP</td></tr>
+<tr><td>≤ 10⁶</td><td>O(n log n) or O(n)</td><td>sort, or hashing / sliding window / two pointers</td></tr>
+<tr><td>≥ 10⁸</td><td>O(log n) or O(1)</td><td>binary search, math, direct formula</td></tr>
+</table>
+</div>
+<div class="key"><b>Read constraints FIRST.</b> If n ≤ 20 the setter is <em>inviting</em> exponential brute force. If n = 10⁶ an O(n²) idea is dead on arrival — don't even code it. This one habit saves you from wasted attempts.</div>
+</section>
+
+<!-- ===== 6 ===== -->
+<section id="s6">
+<h2>6 · Pattern recognition — the real skill</h2>
+<p class="lead">Experts don't compute faster. They recognise the shape and reuse a known plan.</p>
+<div class="card">
+<p>There are maybe ~15 patterns behind ~90% of interview/CP problems. Learning DSA well = learning to hear the <b>signal words</b> that map a problem to its pattern. Keep this table; sections 7–18 expand each row.</p>
+<table>
+<tr><th>If the problem says…</th><th>Reach for…</th></tr>
+<tr><td>"have I seen this / count occurrences / pair that sums to X"</td><td>Hash map / set</td></tr>
+<tr><td>"sorted array", "pair from both ends", "in-place"</td><td>Two pointers</td></tr>
+<tr><td>"contiguous subarray / substring", "window of size k", "longest/shortest ... such that"</td><td>Sliding window</td></tr>
+<tr><td>"sorted" + "find / minimise the max / first that satisfies"</td><td>Binary search (incl. on the answer)</td></tr>
+<tr><td>"matching / nesting / most recent / next greater"</td><td>Stack</td></tr>
+<tr><td>"all combinations / permutations / subsets / paths"</td><td>Backtracking</td></tr>
+<tr><td>"shortest path in unweighted graph / level by level"</td><td>BFS</td></tr>
+<tr><td>"connected components / explore fully / cycle"</td><td>DFS / union-find</td></tr>
+<tr><td>"count ways / min-max with overlapping subproblems / can I reach"</td><td>Dynamic programming</td></tr>
+<tr><td>"max/min by always taking the locally best choice"</td><td>Greedy (prove it!)</td></tr>
+</table>
+</div>
+<div class="key"><b>How to actually build this.</b> After solving <em>any</em> problem, write one line: <code>"signal → pattern"</code>. After ~100 problems you'll read a new one and the pattern will jump out. That recall — not raw IQ — is what your friend has that you don't <em>yet</em>.</div>
+</section>
+
+<!-- ============ PATTERNS ============ -->
+
+<!-- p1 -->
+<section id="p1">
+<h2>7 · Pattern: Arrays &amp; Hashing</h2>
+<div class="signal"><b>Signal:</b> "have I seen X before?", "count how many", "find a pair/complement", "group by something". Trading <em>memory for time</em> — a hash map turns an O(n) search into O(1).</div>
+<div class="card"><b>Core idea.</b> A hash map/set answers "is this here?" and "how many?" in ~O(1). The classic move: instead of two nested loops looking for a pair, store what you've seen and check each new item against the store in one pass. O(n²) → O(n).
+<div class="f">seen = {}                 // value -> index
+for i, x in array:
+    need = target - x
+    if need in seen: return (seen[need], i)
+    seen[x] = i</div></div>
+<details><summary><span class="qid">LC&nbsp;1</span><span class="qtext">Two Sum <span class="tag easy">easy</span></span></summary>
+<div class="ans"><p><b>Approach.</b> For each number, its partner is <code>target - x</code>. Keep a map of value→index; before inserting <code>x</code>, check if its partner is already in the map. One pass, O(n).</p><p><b>Lesson:</b> the complement trick — don't search for the pair, look up the one number that completes it.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;217</span><span class="qtext">Contains Duplicate <span class="tag easy">easy</span></span></summary>
+<div class="ans"><p>Put items in a set as you go; if one's already there, return true. Set membership = O(1). This is the "have I seen it" signal in its purest form.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;242</span><span class="qtext">Valid Anagram <span class="tag easy">easy</span></span></summary>
+<div class="ans"><p>Count letters of each string (a 26-length array or a map). Equal counts ⇒ anagram. Counting is a hashing sub-skill you'll reuse constantly.</p></div></details>
+<ul class="plist">
+<li><a href="https://leetcode.com/problems/group-anagrams/">Group Anagrams <span class="tag med">med</span></a> — key = sorted word (or letter-count) → group.</li>
+<li><a href="https://leetcode.com/problems/top-k-frequent-elements/">Top K Frequent Elements <span class="tag med">med</span></a> — count, then bucket by frequency.</li>
+<li><a href="https://leetcode.com/problems/product-of-array-except-self/">Product of Array Except Self <span class="tag med">med</span></a> — prefix/suffix products, no division.</li>
+</ul>
+<div class="sec-note"><b>Cyber tie-in.</b> Hash maps ARE hash tables — the same structure behind password storage, caches, and bloom filters. Understanding collisions here is the foundation for understanding hash collisions in security.</div>
+</section>
+
+<!-- p2 -->
+<section id="p2">
+<h2>8 · Pattern: Two Pointers</h2>
+<div class="signal"><b>Signal:</b> a <em>sorted</em> array/string, "pair that sums to X", "remove/dedupe in place", "compare from both ends", "is it a palindrome".</div>
+<div class="card"><b>Core idea.</b> Two indices move toward each other (or in the same direction) so you scan once instead of nesting loops. On a sorted array, if the pair's sum is too big move the right pointer left; too small, move left right. O(n²) → O(n).
+<div class="f">l = 0, r = n-1
+while l < r:
+    s = a[l] + a[r]
+    if s == target: return (l, r)
+    elif s < target: l++      // need bigger
+    else: r--                 // need smaller</div></div>
+<details><summary><span class="qid">LC&nbsp;125</span><span class="qtext">Valid Palindrome <span class="tag easy">easy</span></span></summary>
+<div class="ans"><p>One pointer from each end; skip non-alphanumerics, compare lowercased chars, move inward. Mismatch ⇒ not a palindrome.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;167</span><span class="qtext">Two Sum II (sorted input) <span class="tag med">med</span></span></summary>
+<div class="ans"><p>Because it's sorted, use the template above — no hash map needed, O(1) space. Recognising "sorted" is what unlocks the cheaper solution.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;15</span><span class="qtext">3Sum <span class="tag med">med</span></span></summary>
+<div class="ans"><p>Sort. Fix one number, then two-pointer the rest for the pair that sums to <code>-fixed</code>. Skip duplicates to avoid repeat triplets. This "fix one + two-pointer the rest" combo is a huge reusable move.</p></div></details>
+<ul class="plist">
+<li><a href="https://leetcode.com/problems/container-with-most-water/">Container With Most Water <span class="tag med">med</span></a> — widest×shortest; move the shorter wall inward.</li>
+<li><a href="https://leetcode.com/problems/trapping-rain-water/">Trapping Rain Water <span class="tag hard">hard</span></a> — two pointers tracking left/right max.</li>
+</ul>
+</section>
+
+<!-- p3 -->
+<section id="p3">
+<h2>9 · Pattern: Sliding Window</h2>
+<div class="signal"><b>Signal:</b> "contiguous subarray/substring", "window of size k", "longest/shortest/max/min ... such that &lt;condition&gt;". A specialised two-pointer where the gap between pointers is the window.</div>
+<div class="card"><b>Core idea.</b> Grow the window by moving <code>right</code>; when it violates the condition, shrink from <code>left</code>. Each element enters and leaves at most once → O(n) instead of re-scanning every subarray (O(n²)).
+<div class="f">l = 0
+for r in 0 .. n-1:
+    add a[r] to window
+    while window is invalid:
+        remove a[l]; l++
+    answer = max(answer, r - l + 1)</div></div>
+<details><summary><span class="qid">LC&nbsp;121</span><span class="qtext">Best Time to Buy and Sell Stock <span class="tag easy">easy</span></span></summary>
+<div class="ans"><p>Track the min price seen so far (window's left = cheapest buy) and the best profit if you sold today. One pass. The "min so far" is a one-sided window.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;3</span><span class="qtext">Longest Substring Without Repeating Characters <span class="tag med">med</span></span></summary>
+<div class="ans"><p>Expand right, keep a set of chars in the window; when you hit a duplicate, shrink from left until it's gone. Track the max window length. The textbook variable-window problem.</p></div></details>
+<ul class="plist">
+<li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/">Longest Repeating Character Replacement <span class="tag med">med</span></a> — window valid while (len − maxFreq) ≤ k.</li>
+<li><a href="https://leetcode.com/problems/minimum-window-substring/">Minimum Window Substring <span class="tag hard">hard</span></a> — shrink to smallest window covering all needed chars.</li>
+</ul>
+</section>
+
+<!-- p4 -->
+<section id="p4">
+<h2>10 · Pattern: Binary Search</h2>
+<div class="signal"><b>Signal:</b> "sorted" + "find", OR "minimise the maximum / maximise the minimum", OR "smallest value that still works". If you can ask a monotonic yes/no question, you can binary-search the answer.</div>
+<div class="card"><b>Core idea.</b> Halve the search space each step: O(log n). The advanced version — <b>binary search on the answer</b> — doesn't need a sorted array, only a "does value X work?" check that flips from no→yes at one threshold.
+<div class="f">lo, hi = min, max
+while lo < hi:
+    mid = lo + (hi - lo)/2     // avoids overflow
+    if works(mid): hi = mid    // mid ok, try smaller
+    else: lo = mid + 1
+return lo</div></div>
+<details><summary><span class="qid">LC&nbsp;704</span><span class="qtext">Binary Search <span class="tag easy">easy</span></span></summary>
+<div class="ans"><p>The plain version on a sorted array. Nail the boundary logic (<code>lo &lt;= hi</code> vs <code>lo &lt; hi</code>, when to do <code>mid+1</code>) here so it's automatic later.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;875</span><span class="qtext">Koko Eating Bananas <span class="tag med">med</span></span></summary>
+<div class="ans"><p><b>Binary search on the answer.</b> The unknown is eating speed. "Can she finish at speed k?" is monotonic — true for all speeds above some threshold. Binary-search the smallest k that works. This reframing is the real lesson: the thing you search over isn't always the array.</p></div></details>
+<ul class="plist">
+<li><a href="https://leetcode.com/problems/search-a-2d-matrix/">Search a 2D Matrix <span class="tag med">med</span></a> — treat it as one sorted array of length m·n.</li>
+<li><a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/">Find Minimum in Rotated Sorted Array <span class="tag med">med</span></a> — binary search on which half is sorted.</li>
+<li><a href="https://leetcode.com/problems/search-in-rotated-sorted-array/">Search in Rotated Sorted Array <span class="tag med">med</span></a> — same rotation logic, find the target.</li>
+</ul>
+<div class="warn-note"><b>Gotcha you already met:</b> use <code>mid = lo + (hi-lo)/2</code>, not <code>(lo+hi)/2</code> — the latter can integer-overflow. Same bounds discipline as your <code>arr[16]</code> bug.</div>
+</section>
+
+<!-- p5 -->
+<section id="p5">
+<h2>11 · Pattern: Stack</h2>
+<div class="signal"><b>Signal:</b> "matching/balanced brackets", "most recent unmatched", "next greater/smaller element", "undo", "nesting". Last-in-first-out.</div>
+<div class="card"><b>Core idea.</b> Push things you're waiting to resolve; pop when the match/condition arrives. The <b>monotonic stack</b> variant keeps elements in sorted order to answer "next greater element" in O(n).
+<div class="f">stack = []
+for c in string:
+    if c is opener: push(c)
+    else:
+        if stack empty or top doesn't match c: return false
+        pop()
+return stack is empty</div></div>
+<details><summary><span class="qid">LC&nbsp;20</span><span class="qtext">Valid Parentheses <span class="tag easy">easy</span></span></summary>
+<div class="ans"><p>Push openers; on a closer, the top must be its matching opener — else invalid. Empty stack at the end = balanced. The canonical stack problem.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;739</span><span class="qtext">Daily Temperatures <span class="tag med">med</span></span></summary>
+<div class="ans"><p><b>Monotonic stack.</b> Keep indices of days with decreasing temperatures. When today is warmer, pop everything colder and record the wait. Each index pushed/popped once ⇒ O(n) instead of O(n²).</p></div></details>
+<ul class="plist">
+<li><a href="https://leetcode.com/problems/min-stack/">Min Stack <span class="tag med">med</span></a> — store the running min alongside each value.</li>
+<li><a href="https://leetcode.com/problems/evaluate-reverse-polish-notation/">Evaluate Reverse Polish Notation <span class="tag med">med</span></a> — push operands, pop two on an operator.</li>
+<li><a href="https://leetcode.com/problems/largest-rectangle-in-histogram/">Largest Rectangle in Histogram <span class="tag hard">hard</span></a> — monotonic stack of increasing bar heights.</li>
+</ul>
+<div class="sec-note"><b>Cyber tie-in.</b> The <em>call stack</em> is exactly this structure. Recursion, stack frames, return addresses, and stack-buffer-overflow exploits all live here — the DSA stack and the security stack are the same idea.</div>
+</section>
+
+<!-- p6 -->
+<section id="p6">
+<h2>12 · Pattern: Linked List</h2>
+<div class="signal"><b>Signal:</b> "reverse the list", "detect a cycle", "find the middle", "merge sorted lists", "nth from the end". Think <b>pointer manipulation</b> and the <b>fast/slow</b> two-pointer trick.</div>
+<div class="card"><b>Core idea.</b> You only have <code>next</code> pointers, so cleverness comes from running <b>two pointers at different speeds</b> or carefully rewiring links. Fast/slow (Floyd's): the fast one moves 2×; if there's a cycle they meet; when fast hits the end, slow is at the middle.
+<div class="f">// reverse
+prev = null, cur = head
+while cur:
+    nxt = cur.next
+    cur.next = prev
+    prev = cur; cur = nxt
+return prev</div></div>
+<details><summary><span class="qid">LC&nbsp;206</span><span class="qtext">Reverse Linked List <span class="tag easy">easy</span></span></summary>
+<div class="ans"><p>Walk the list flipping each <code>next</code> to point backward, carrying a <code>prev</code>. Draw the three pointers on paper once — then it's muscle memory. Foundation for dozens of list problems.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;141</span><span class="qtext">Linked List Cycle <span class="tag easy">easy</span></span></summary>
+<div class="ans"><p><b>Fast/slow pointers.</b> If fast (2 steps) ever meets slow (1 step), there's a loop; if fast reaches null, there isn't. O(1) space — no set needed.</p></div></details>
+<ul class="plist">
+<li><a href="https://leetcode.com/problems/merge-two-sorted-lists/">Merge Two Sorted Lists <span class="tag easy">easy</span></a> — weave two lists with a dummy head.</li>
+<li><a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/">Remove Nth Node From End <span class="tag med">med</span></a> — two pointers n apart.</li>
+<li><a href="https://leetcode.com/problems/reorder-list/">Reorder List <span class="tag med">med</span></a> — find middle, reverse second half, merge.</li>
+</ul>
+</section>
+
+<!-- p7 -->
+<section id="p7">
+<h2>13 · Pattern: Recursion &amp; Backtracking</h2>
+<div class="signal"><b>Signal:</b> "all combinations / permutations / subsets", "generate every valid arrangement", "explore all paths". Small n (≤ ~12–20) is a dead giveaway.</div>
+<div class="card"><b>Core idea.</b> Build a candidate step by step; when it's complete, record it; when a choice can't lead anywhere valid, <b>undo it (backtrack)</b> and try the next. It's a guided brute force over a decision tree.
+<div class="f">def backtrack(path, choices):
+    if complete(path): record(path); return
+    for c in choices:
+        path.add(c)                 // choose
+        backtrack(path, next(c))    // explore
+        path.remove(c)              // un-choose</div></div>
+<details><summary><span class="qid">LC&nbsp;78</span><span class="qtext">Subsets <span class="tag med">med</span></span></summary>
+<div class="ans"><p>At each index, two choices: include it or not. Recurse both ways. The recursion tree has 2ⁿ leaves = every subset. The cleanest first backtracking problem.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;46</span><span class="qtext">Permutations <span class="tag med">med</span></span></summary>
+<div class="ans"><p>Pick an unused element, recurse on the rest, then unpick. The choose/explore/un-choose rhythm is identical to the template — only the "choices" differ.</p></div></details>
+<ul class="plist">
+<li><a href="https://leetcode.com/problems/combination-sum/">Combination Sum <span class="tag med">med</span></a> — reuse allowed; prune when sum exceeds target.</li>
+<li><a href="https://leetcode.com/problems/word-search/">Word Search <span class="tag med">med</span></a> — backttrack over a grid with visited-marking.</li>
+<li><a href="https://leetcode.com/problems/n-queens/">N-Queens <span class="tag hard">hard</span></a> — the classic; prune by column/diagonal conflicts.</li>
+</ul>
+<div class="key"><b>Recursion mindset.</b> Trust the recursion: assume the smaller call already works, and only handle "what do I do at this one step + the base case". Fighting to trace every level is what makes recursion feel hard.</div>
+</section>
+
+<!-- p8 -->
+<section id="p8">
+<h2>14 · Pattern: Trees (BFS / DFS)</h2>
+<div class="signal"><b>Signal:</b> anything with nodes/children, "depth", "level order", "path", "is it valid/balanced", "ancestor". Two engines: <b>DFS</b> (recursion, go deep) and <b>BFS</b> (queue, go level by level).</div>
+<div class="card"><b>Core idea.</b> DFS = recurse into children (uses the call stack); great for "explore a whole path / subtree". BFS = process level by level with a queue; great for "shortest / by depth".
+<div class="f">// DFS
+def dfs(node):
+    if not node: return
+    visit(node)
+    dfs(node.left); dfs(node.right)
+
+// BFS
+q = [root]
+while q:
+    node = q.pop_front()
+    visit(node)
+    q.push(node.left, node.right)</div></div>
+<details><summary><span class="qid">LC&nbsp;104</span><span class="qtext">Maximum Depth of Binary Tree <span class="tag easy">easy</span></span></summary>
+<div class="ans"><p><code>depth = 1 + max(depth(left), depth(right))</code>, base case null → 0. The simplest "trust the recursion" tree problem.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;102</span><span class="qtext">Binary Tree Level Order Traversal <span class="tag med">med</span></span></summary>
+<div class="ans"><p><b>BFS.</b> Process the queue one full level at a time (record its size before looping). This "levels" idea is the BFS signature.</p></div></details>
+<ul class="plist">
+<li><a href="https://leetcode.com/problems/invert-binary-tree/">Invert Binary Tree <span class="tag easy">easy</span></a> — swap children, recurse.</li>
+<li><a href="https://leetcode.com/problems/validate-binary-search-tree/">Validate BST <span class="tag med">med</span></a> — pass down (min, max) valid range.</li>
+<li><a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/">Lowest Common Ancestor of a BST <span class="tag med">med</span></a> — use BST ordering to walk down.</li>
+<li><a href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/">Kth Smallest in a BST <span class="tag med">med</span></a> — in-order traversal yields sorted order.</li>
+</ul>
+</section>
+
+<!-- p9 -->
+<section id="p9">
+<h2>15 · Pattern: Graphs</h2>
+<div class="signal"><b>Signal:</b> "grid/islands", "connected", "shortest path", "prerequisites/ordering", "network", "cycle". A tree is just a graph with no cycles — same BFS/DFS engines + a <b>visited</b> set.</div>
+<div class="card"><b>Core idea.</b> Explore nodes via edges without revisiting (track <code>visited</code>). BFS gives shortest path in an <em>unweighted</em> graph; DFS finds/explores components and cycles; topological sort orders a dependency DAG.
+<div class="f">def dfs(node):
+    if node in visited: return
+    visited.add(node)
+    for nb in neighbors(node):
+        dfs(nb)</div></div>
+<details><summary><span class="qid">LC&nbsp;200</span><span class="qtext">Number of Islands <span class="tag med">med</span></span></summary>
+<div class="ans"><p>Scan the grid; on each unvisited land cell, DFS/BFS to sink the whole island (mark all connected land visited), then +1 to the count. Grid = graph where neighbours are up/down/left/right. The gateway graph problem.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;207</span><span class="qtext">Course Schedule <span class="tag med">med</span></span></summary>
+<div class="ans"><p>"Can you finish given prerequisites?" = "is this dependency graph acyclic?" Use topological sort (Kahn's / BFS on in-degrees) or DFS cycle detection. Recognising prerequisites → DAG is the key leap.</p></div></details>
+<ul class="plist">
+<li><a href="https://leetcode.com/problems/clone-graph/">Clone Graph <span class="tag med">med</span></a> — DFS/BFS while mapping old→new nodes.</li>
+<li><a href="https://leetcode.com/problems/rotting-oranges/">Rotting Oranges <span class="tag med">med</span></a> — multi-source BFS, count minutes as levels.</li>
+<li><a href="https://leetcode.com/problems/pacific-atlantic-water-flow/">Pacific Atlantic Water Flow <span class="tag med">med</span></a> — DFS inward from each ocean's border.</li>
+</ul>
+<div class="sec-note"><b>Cyber tie-in.</b> Networks, attack graphs, dependency/supply chains, and privilege-escalation paths are all graphs. BFS "shortest path" is literally how you reason about the fewest hops from foothold to domain admin.</div>
+</section>
+
+<!-- p10 -->
+<section id="p10">
+<h2>16 · Pattern: Dynamic Programming</h2>
+<div class="signal"><b>Signal:</b> "count the number of ways", "min/max cost to…", "can you reach/make X", and the problem has <b>overlapping subproblems</b> (the same smaller question asked again and again).</div>
+<div class="card"><b>Core idea.</b> Solve each subproblem once and store it. Two styles: <b>top-down</b> (recursion + memo cache) or <b>bottom-up</b> (fill a table). The whole art is defining the <em>state</em> and the <em>recurrence</em> (how a state builds from smaller ones).
+<div class="f">// bottom-up: climbing stairs
+dp[0] = dp[1] = 1
+for i in 2 .. n:
+    dp[i] = dp[i-1] + dp[i-2]   // recurrence
+return dp[n]</div></div>
+<details><summary><span class="qid">LC&nbsp;70</span><span class="qtext">Climbing Stairs <span class="tag easy">easy</span></span></summary>
+<div class="ans"><p>Ways to reach step <code>i</code> = ways to <code>i-1</code> + ways to <code>i-2</code> (it's Fibonacci). The gentlest intro to "state + recurrence". Notice the overlapping subproblems that plain recursion would recompute.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;322</span><span class="qtext">Coin Change <span class="tag med">med</span></span></summary>
+<div class="ans"><p>State: min coins to make amount <code>a</code>. Recurrence: <code>dp[a] = 1 + min(dp[a-coin])</code> over coins. Bottom-up from 0 to target. The template for "min ways" DP.</p></div></details>
+<ul class="plist">
+<li><a href="https://leetcode.com/problems/house-robber/">House Robber <span class="tag med">med</span></a> — <code>dp[i]=max(dp[i-1], dp[i-2]+nums[i])</code>.</li>
+<li><a href="https://leetcode.com/problems/longest-increasing-subsequence/">Longest Increasing Subsequence <span class="tag med">med</span></a> — classic O(n²) DP (O(n log n) with binary search).</li>
+<li><a href="https://leetcode.com/problems/word-break/">Word Break <span class="tag med">med</span></a> — dp[i] = can the prefix of length i be segmented.</li>
+<li><a href="https://leetcode.com/problems/longest-common-subsequence/">Longest Common Subsequence <span class="tag med">med</span></a> — 2-D DP over the two strings.</li>
+</ul>
+<div class="key"><b>DP is the hardest to <em>see</em> — attack it last.</b> Recipe: (1) write the brute-force recursion, (2) notice repeated calls, (3) add a memo cache. You've now done DP without the scary word. Get comfortable everywhere else first.</div>
+</section>
+
+<!-- p11 -->
+<section id="p11">
+<h2>17 · Pattern: Greedy</h2>
+<div class="signal"><b>Signal:</b> "maximum/minimum" where always taking the <em>locally best</em> choice seems to work — intervals, scheduling, jumps. Danger: greedy is often <em>wrong</em>; you must be able to argue why local-best = global-best.</div>
+<div class="card"><b>Core idea.</b> Make the choice that looks best right now and never reconsider. Fast (usually O(n) / O(n log n)) but only correct when the problem has the "greedy-choice property". When in doubt, DP is the safe fallback.</div>
+<details><summary><span class="qid">LC&nbsp;53</span><span class="qtext">Maximum Subarray (Kadane's) <span class="tag med">med</span></span></summary>
+<div class="ans"><p>Walk once; at each element decide: extend the current run or restart from here (<code>cur = max(x, cur+x)</code>); track the best. Greedy "restart when the running sum goes negative". A must-know one-pass gem.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;55</span><span class="qtext">Jump Game <span class="tag med">med</span></span></summary>
+<div class="ans"><p>Track the farthest index reachable so far; if you ever stand beyond it, you're stuck. One pass, greedy. Contrast with a DP solution to feel why greedy is cheaper here.</p></div></details>
+<ul class="plist">
+<li><a href="https://leetcode.com/problems/gas-station/">Gas Station <span class="tag med">med</span></a> — if total gas ≥ total cost, the start is right after the biggest deficit.</li>
+<li><a href="https://leetcode.com/problems/merge-intervals/">Merge Intervals <span class="tag med">med</span></a> — sort by start, then greedily merge overlaps.</li>
+</ul>
+</section>
+
+<!-- p12 -->
+<section id="p12">
+<h2>18 · Pattern: Bit Manipulation</h2>
+<div class="signal"><b>Signal:</b> "without extra space", "appears once/twice", "count set bits", "subsets via bitmask", "power of two". Also the most <em>security-relevant</em> pattern.</div>
+<div class="card"><b>Core idea.</b> Numbers are bits; XOR, AND, OR, shifts do work in O(1). Key facts: <code>x ^ x = 0</code>, <code>x ^ 0 = x</code> (XOR cancels pairs); <code>x &amp; (x-1)</code> clears the lowest set bit; <code>x &amp; 1</code> tests odd/even; <code>x &lt;&lt; 1</code> = ×2.
+<div class="f">// single number: everything cancels except the loner
+res = 0
+for x in nums: res ^= x
+return res</div></div>
+<details><summary><span class="qid">LC&nbsp;136</span><span class="qtext">Single Number <span class="tag easy">easy</span></span></summary>
+<div class="ans"><p>XOR all numbers. Pairs cancel to 0; the unique number survives. O(n) time, O(1) space — no hash map needed. The "aha" that sells XOR.</p></div></details>
+<details><summary><span class="qid">LC&nbsp;191</span><span class="qtext">Number of 1 Bits <span class="tag easy">easy</span></span></summary>
+<div class="ans"><p>Repeatedly do <code>n &amp;= (n-1)</code> — each step removes exactly one set bit; count the steps (Brian Kernighan's trick).</p></div></details>
+<ul class="plist">
+<li><a href="https://leetcode.com/problems/counting-bits/">Counting Bits <span class="tag easy">easy</span></a> — DP + bit trick: <code>bits[i]=bits[i&gt;&gt;1]+(i&amp;1)</code>.</li>
+<li><a href="https://leetcode.com/problems/reverse-bits/">Reverse Bits <span class="tag easy">easy</span></a> — shift out of one, into the other.</li>
+<li><a href="https://leetcode.com/problems/sum-of-two-integers/">Sum of Two Integers <span class="tag med">med</span></a> — add without <code>+</code>, using XOR (sum) and AND&lt;&lt;1 (carry).</li>
+</ul>
+<div class="sec-note"><b>Cyber tie-in.</b> XOR is the heart of stream ciphers and one-time pads; bit masks drive permissions and flags; shifts and rotations are all over hashing and crypto. This pattern is where DSA and low-level security overlap most — worth extra love on your track.</div>
+</section>
+
+<!-- ===== stl ===== -->
+<section id="stl">
+<h2>19 · C++ STL for DSA — the syntax you'll actually type</h2>
+<p class="lead">The patterns above tell you <em>what</em> to do; these containers are <em>how</em> you do it in C++. This is your copy-paste-from-memory reference. Learn these ~10 tools and you can implement almost any solution. (Each is one <code>#include</code>; competitive code just uses <code>#include &lt;bits/stdc++.h&gt;</code> to get them all.)</p>
+
+<div class="card">
+<b>The starter template</b> — every DSA file begins like this:
+<div class="f">#include &lt;bits/stdc++.h&gt;   // pulls in the whole STL (contest style)
+using namespace std;      // so you can write vector, not std::vector
+
+int main() {
+    ios_base::sync_with_stdio(false); cin.tie(NULL);  // fast I/O
+    // ... your solution ...
+    return 0;
+}</div>
+</div>
+
+<details open>
+<summary><span class="qid">vector</span><span class="qtext">Dynamic array — your default container <span class="tag easy">#include &lt;vector&gt;</span></span></summary>
+<div class="ans">
+<div class="f">vector&lt;int&gt; v;              // empty
+vector&lt;int&gt; v(n);           // n zeros
+vector&lt;int&gt; v(n, -1);       // n copies of -1
+vector&lt;int&gt; v = {1, 2, 3};  // from a list
+
+v.push_back(4);   // append, amortised O(1)
+v.pop_back();     // remove last
+v.size();  v.empty();  v.clear();
+v[i];  v.front();  v.back();
+
+// iterate
+for (int x : v)  cout &lt;&lt; x;      // read-only copy
+for (int&amp; x : v) x *= 2;         // reference = can modify
+for (int i = 0; i &lt; v.size(); i++) { }
+
+// 2-D grid, R rows x C cols, filled with 0
+vector&lt;vector&lt;int&gt;&gt; grid(R, vector&lt;int&gt;(C, 0));
+grid[r][c] = 1;</div>
+<div class="key">Prefer <code>int&amp; x</code> in the loop when modifying; a plain <code>int x</code> is a copy and edits are lost. The 2-D grid one-liner is the workhorse for matrix/graph problems.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">string</span><span class="qtext">Text — a vector of chars with extras <span class="tag easy">#include &lt;string&gt;</span></span></summary>
+<div class="ans">
+<div class="f">string s = "hello";
+s.size();  s[i];  s.substr(pos, len);
+s += 'a';  s += "bc";  s.push_back('x');  s.pop_back();
+s.find("lo");                 // index, or string::npos if absent
+
+reverse(s.begin(), s.end());  // in place
+sort(s.begin(), s.end());     // sort chars (anagram key!)
+
+int d = s[i] - '0';           // char digit -> int
+char c = '0' + d;             // int -> char digit
+int n  = stoi("42");          // string -> int
+string t = to_string(42);     // int -> string</div>
+<div class="key">The <code>s[i] - '0'</code> trick converts a digit character to its number — you used the same idea extracting digits in your consecutive-numbers problem.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">pair</span><span class="qtext">Two values glued together <span class="tag easy">#include &lt;utility&gt;</span></span></summary>
+<div class="ans">
+<div class="f">pair&lt;int,int&gt; p = {1, 2};
+p.first;   p.second;
+auto [a, b] = p;              // structured binding (C++17)
+
+vector&lt;pair&lt;int,int&gt;&gt; edges;  // e.g. graph edges, coordinates
+edges.push_back({3, 4});
+sort(edges.begin(), edges.end());  // sorts by first, then second</div>
+<div class="key">A <code>pair</code> sorts by <code>.first</code> then <code>.second</code> automatically — handy for "sort by weight" or grid coordinates.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">map</span><span class="qtext">Key → value: <code>unordered_map</code> (fast) vs <code>map</code> (sorted) <span class="tag easy">#include &lt;unordered_map&gt; / &lt;map&gt;</span></span></summary>
+<div class="ans">
+<div class="f">unordered_map&lt;string,int&gt; m;   // hash table, O(1) average
+m["apple"] = 5;
+m["apple"]++;                  // counts: auto-starts at 0, then ++
+m.count("apple");              // 1 if present, else 0
+m.find("x") != m.end();        // membership without inserting
+m.erase("apple");
+for (auto&amp; [key, val] : m) { } // iterate (C++17)
+
+map&lt;int,int&gt; om;               // ORDERED by key, O(log n)
+// use when you need keys in sorted order / range queries</div>
+<div class="sec-note"><b>Trap:</b> writing <code>m[key]</code> to <em>check</em> a key actually <b>inserts</b> it (as 0). To only test membership, use <code>m.count(key)</code> or <code>m.find(key)</code> — otherwise your map silently fills with junk keys.</div>
+<div class="key"><b>Default to <code>unordered_map</code></b> (O(1)); reach for <code>map</code> only when you specifically need sorted keys. This is your Arrays &amp; Hashing pattern's main tool.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">set</span><span class="qtext">Unique elements / membership <span class="tag easy">#include &lt;unordered_set&gt; / &lt;set&gt;</span></span></summary>
+<div class="ans">
+<div class="f">unordered_set&lt;int&gt; seen;       // O(1) average
+seen.insert(5);
+seen.count(5);                 // 1 = present
+seen.erase(5);
+
+set&lt;int&gt; os;                   // SORTED, O(log n)
+*os.begin();                   // smallest element
+*os.rbegin();                  // largest element
+os.lower_bound(x);             // first element &gt;= x</div>
+<div class="key">Use a set for "have I seen this?" (Contains Duplicate, cycle detection). Ordered <code>set</code> when you also need the min/max or nearest element quickly.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">stack</span><span class="qtext">LIFO — last in, first out <span class="tag easy">#include &lt;stack&gt;</span></span></summary>
+<div class="ans">
+<div class="f">stack&lt;int&gt; st;
+st.push(1);
+st.top();     // peek the most recent
+st.pop();     // remove it (returns void!)
+st.empty();  st.size();</div>
+<div class="sec-note"><b>Gotcha:</b> <code>pop()</code> returns <b>nothing</b>. To use the value, read <code>top()</code> first, then <code>pop()</code>. This is your Stack pattern (valid parentheses, next-greater, monotonic stack).</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">queue</span><span class="qtext">FIFO — the engine of BFS <span class="tag easy">#include &lt;queue&gt;</span></span></summary>
+<div class="ans">
+<div class="f">queue&lt;int&gt; q;
+q.push(1);
+q.front();    // peek the oldest
+q.pop();      // remove it (void)
+q.back();  q.empty();
+
+// BFS skeleton
+q.push(start);
+while (!q.empty()) {
+    int node = q.front(); q.pop();
+    for (int nb : neighbors(node)) q.push(nb);
+}</div>
+<div class="key">Whenever the pattern is BFS / "level by level / shortest unweighted path", a <code>queue</code> is the tool. Memorise the skeleton above.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">deque</span><span class="qtext">Double-ended queue — push/pop both ends <span class="tag med">#include &lt;deque&gt;</span></span></summary>
+<div class="ans">
+<div class="f">deque&lt;int&gt; dq;
+dq.push_back(1);   dq.push_front(0);
+dq.pop_back();     dq.pop_front();
+dq.front();        dq.back();</div>
+<div class="key">The <b>monotonic deque</b> is how you solve Sliding-Window-Maximum in O(n) — keep indices in decreasing order, pop from both ends. An advanced but classic tool.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">pqueue</span><span class="qtext">Priority queue (heap) — always pull the best <span class="tag med">#include &lt;queue&gt;</span></span></summary>
+<div class="ans">
+<div class="f">priority_queue&lt;int&gt; maxHeap;   // MAX on top (default)
+maxHeap.push(3);
+maxHeap.top();   // the largest
+maxHeap.pop();
+
+// MIN-heap (smallest on top) — note the template args:
+priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; minHeap;</div>
+<div class="key">A heap gives you the current max/min in O(log n) per op. It powers <b>Top-K</b> problems, <b>Dijkstra</b>'s shortest path, and <b>merge-k-sorted-lists</b>. Remember: default is a MAX-heap — the <code>greater&lt;int&gt;</code> version flips it to MIN.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">algo</span><span class="qtext">&lt;algorithm&gt; &amp; &lt;numeric&gt; — the functions you'll call constantly</span></summary>
+<div class="ans">
+<div class="f">sort(v.begin(), v.end());                    // ascending
+sort(v.begin(), v.end(), greater&lt;int&gt;());     // descending
+sort(v.begin(), v.end(),
+     [](int a, int b){ return a &gt; b; });      // custom (lambda)
+
+reverse(v.begin(), v.end());
+*max_element(v.begin(), v.end());            // max value (deref!)
+*min_element(v.begin(), v.end());
+accumulate(v.begin(), v.end(), 0);           // sum  (&lt;numeric&gt;)
+count(v.begin(), v.end(), x);                // how many == x
+
+// binary search on a SORTED range:
+lower_bound(v.begin(), v.end(), x);  // iter to first &gt;= x
+upper_bound(v.begin(), v.end(), x);  // iter to first &gt;  x
+binary_search(v.begin(), v.end(), x);// bool: is x present?
+
+// bit built-ins (GCC):
+__builtin_popcount(x);   // number of set bits
+__builtin_ctz(x);        // trailing zeros</div>
+<div class="key"><code>max_element</code>/<code>min_element</code> return an <b>iterator</b> — dereference with <code>*</code> to get the value. <code>lower_bound</code>/<code>upper_bound</code> subtract <code>v.begin()</code> to turn the iterator into an index.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">idioms</span><span class="qtext">Must-know idioms &amp; gotchas</span></summary>
+<div class="ans">
+<ul>
+<li><b>Structured bindings</b> (C++17): <code>for (auto&amp; [k, v] : myMap)</code> — clean map iteration.</li>
+<li><b><code>auto</code></b> saves typing long iterator types: <code>auto it = v.begin();</code></li>
+<li><b>Overflow:</b> use <code>long long</code> for sums/products that can exceed ~2×10⁹. <code>int</code> overflows silently.</li>
+<li><b>Limits:</b> <code>INT_MAX</code>, <code>INT_MIN</code>, <code>LLONG_MAX</code> from <code>&lt;climits&gt;</code> — the standard "infinity" for min/max initialisation.</li>
+<li><b>Bounds:</b> <code>v[i]</code> out of range is <b>undefined behaviour</b> (your <code>arr[16]</code> bug again). <code>v.at(i)</code> throws instead — safer while learning.</li>
+<li><b><code>pop()</code>/<code>pop_back()</code> return void</b> — read <code>top()</code>/<code>back()</code> first.</li>
+</ul>
+</div>
+</details>
+
+<div class="card">
+<b>Which container for which pattern</b> — tie it back to §7–18:
+<table>
+<tr><th>Pattern</th><th>Reach for</th></tr>
+<tr><td>Arrays &amp; Hashing</td><td><code>unordered_map</code>, <code>unordered_set</code></td></tr>
+<tr><td>Two pointers / most things</td><td><code>vector</code></td></tr>
+<tr><td>Sliding window (counts)</td><td><code>unordered_map</code></td></tr>
+<tr><td>Stack pattern / monotonic</td><td><code>stack</code></td></tr>
+<tr><td>BFS / level order</td><td><code>queue</code></td></tr>
+<tr><td>Sliding-window max</td><td><code>deque</code></td></tr>
+<tr><td>Top-K / Dijkstra / merge-K</td><td><code>priority_queue</code></td></tr>
+<tr><td>Need sorted keys / nearest</td><td><code>map</code>, <code>set</code></td></tr>
+</table>
+</div>
+<div class="key"><b>Don't memorise this page cold.</b> Keep it open beside LeetCode for your first ~20 problems; by problem 20 you'll be typing <code>unordered_map</code> and the BFS skeleton from memory. Reference now, reflex later.</div>
+</section>
+
+<!-- ===== plan ===== -->
+<section id="plan">
+<h2>20 · How to actually practice (anti-procrastination)</h2>
+<p class="lead">A plan you'll <em>run</em>, not a plan you'll admire and abandon.</p>
+<div class="card">
+<div class="step"><span class="num">1.</span> <b>One problem a day. Just one.</b> Consistency beats a 6-hour binge you never repeat. 20 minutes counts.</div>
+<div class="step"><span class="num">2.</span> <b>Go pattern by pattern</b>, not random. Finish Arrays &amp; Hashing before touching Two Pointers. Depth first.</div>
+<div class="step"><span class="num">3.</span> <b>The 20-minute rule.</b> Stuck for 20 min? Read the approach box here (or the hint) — then <em>close it and re-code from memory.</em> Struggling first is what builds the skill; struggling forever just builds despair.</div>
+<div class="step"><span class="num">4.</span> <b>Keep a "signal → pattern" log.</b> One line per solved problem. This notebook is what turns into instinct.</div>
+<div class="step"><span class="num">5.</span> <b>Redo, don't hoard.</b> Re-solve a problem you struggled with 3 days later. Recall &gt; recognition. 60 problems solved twice &gt; 200 solved once.</div>
+</div>
+<div class="key"><b>Order to learn the patterns:</b> Arrays/Hashing → Two Pointers → Sliding Window → Stack → Binary Search → Linked List → Trees → Backtracking → Graphs → DP. Roughly the NeetCode 150 order. Do <b>Easy</b> until a pattern feels obvious, then <b>Medium</b> (where interviews live). Skip Hard until Mediums are comfortable.</div>
+<div class="warn-note"><b>Note to self.</b> You have a habit of researching and re-planning instead of starting. This page is already the plan — <b>don't rebuild it. Go solve Two Sum tonight.</b> One problem. That's the whole assignment.</div>
+</section>
+
+<!-- ===== cheat ===== -->
+<section id="cheat">
+<h2>21 · One-screen cheat sheet</h2>
+<div class="card">
+<table>
+<tr><th>Clue in the problem</th><th>Pattern</th><th>Usual cost</th></tr>
+<tr><td>seen before / count / complement</td><td>Hash map / set</td><td>O(n)</td></tr>
+<tr><td>sorted, pair, in-place, both ends</td><td>Two pointers</td><td>O(n)</td></tr>
+<tr><td>contiguous, longest/shortest window</td><td>Sliding window</td><td>O(n)</td></tr>
+<tr><td>sorted find / min-the-max / threshold</td><td>Binary search</td><td>O(log n)</td></tr>
+<tr><td>matching / next greater / nesting</td><td>Stack</td><td>O(n)</td></tr>
+<tr><td>reverse / cycle / middle of list</td><td>Fast-slow pointers</td><td>O(n)</td></tr>
+<tr><td>all subsets / perms / paths, small n</td><td>Backtracking</td><td>O(2ⁿ)/O(n!)</td></tr>
+<tr><td>levels / shortest unweighted path</td><td>BFS</td><td>O(V+E)</td></tr>
+<tr><td>components / cycle / explore fully</td><td>DFS / union-find</td><td>O(V+E)</td></tr>
+<tr><td>count ways / min-max, overlapping</td><td>DP (memo/table)</td><td>varies</td></tr>
+<tr><td>local-best works (prove it)</td><td>Greedy</td><td>O(n log n)</td></tr>
+<tr><td>appears once / bitmask / no extra space</td><td>Bit manipulation</td><td>O(n)</td></tr>
+</table>
+</div>
+<div class="key"><b>The whole page in one line:</b> <em>Understand → brute force → find the waste → match a pattern → optimise.</em> And always ask: <b>can I generate the answers instead of searching for them?</b></div>
+</section>
+
+<footer>
+Folder: <code>RoadMap/subject-notes</code> · A thinking-first companion to the C / C++ / Python / Probability deep dives. Problem set follows the NeetCode-style pattern roadmap. Built for the Red Team / AI-Security track — the same reasoning that solves LeetCode is the reasoning that finds bugs.
+</footer>
+
+</div>
+</body>
+</html>
