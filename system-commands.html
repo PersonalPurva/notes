@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Commands — Linux ⇄ Windows (+ the calls underneath) · Study Notes</title>
+<style>
+  :root{
+    --bg:#0b0f17; --bg2:#111826; --card:#141d2e; --card2:#172238;
+    --ink:#e7eefc; --muted:#9fb0cc; --line:#243450;
+    --accent:#37e0a6; --accent2:#5aa9ff; --warn:#ffd166; --red:#ff6b81; --book:#c792ea;
+    --mono:"Cascadia Code","Fira Code",Consolas,monospace;
+    --sans:"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0f17,#0d1322 60%,#0b0f17);
+    color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:16px}
+  a{color:var(--accent2)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 90px}
+  header.top{padding:34px 26px;border-radius:18px;
+    background:radial-gradient(900px 300px at 10% -20%,rgba(90,169,255,.18),transparent),
+               radial-gradient(700px 300px at 110% 0%,rgba(55,224,166,.16),transparent),var(--card);
+    border:1px solid var(--line);margin-bottom:22px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--accent2);text-transform:uppercase}
+  h1{margin:.25em 0 .15em;font-size:30px;line-height:1.2}
+  .sub{color:var(--muted);font-size:15px}
+  .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
+  .chip b{color:var(--accent2)}
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(11,15,23,.82);
+    backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;
+    padding:10px 12px;margin-bottom:24px;display:flex;flex-wrap:wrap;gap:6px}
+  nav.toc a{font-size:12.5px;text-decoration:none;color:var(--muted);
+    padding:6px 10px;border-radius:8px;border:1px solid transparent}
+  nav.toc a:hover{color:var(--ink);border-color:var(--line);background:var(--bg2)}
+  section{margin:30px 0}
+  h2{font-size:22px;border-left:4px solid var(--accent2);padding-left:12px;margin-bottom:6px}
+  .lead{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  .subh{font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);margin:14px 0 4px}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:6px;
+    border:1px solid var(--line);color:var(--muted);vertical-align:middle}
+  .tag.sec{color:var(--red);border-color:rgba(255,107,129,.4)}
+  .tag.os{color:var(--accent2);border-color:rgba(90,169,255,.4)}
+  .tag.gotcha{color:var(--warn);border-color:rgba(255,209,102,.4)}
+  .tag.lib{color:var(--accent);border-color:rgba(55,224,166,.4)}
+  .f{font-family:var(--mono);background:var(--bg2);border:1px solid var(--line);white-space:pre;
+    border-radius:8px;padding:10px 12px;margin:10px 0;color:var(--ink);overflow-x:auto;font-size:13.5px}
+  .key{background:linear-gradient(0deg,rgba(90,169,255,.08),transparent);border-left:3px solid var(--accent2);
+    padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;color:var(--ink)}
+  .key b{color:var(--accent2)}
+  .sec-note{background:rgba(255,107,129,.07);border-left:3px solid var(--red);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+  .sec-note b{color:var(--red)}
+  .win-note{background:rgba(199,146,234,.07);border-left:3px solid var(--book);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+  .win-note b{color:var(--book)}
+  code{font-family:var(--mono);background:var(--bg2);padding:1px 6px;border-radius:5px;font-size:.92em;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);color:var(--accent2);font-family:var(--mono);font-size:12px;letter-spacing:.5px}
+  td code{white-space:nowrap}
+  .lib-link{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .small{font-size:13px;color:var(--muted)}
+  .ok{color:var(--accent)} .blue{color:var(--accent2)} .y{color:var(--warn)} .r{color:var(--red)} .pur{color:var(--book)}
+  .backlink{display:inline-block;margin-bottom:16px;font-family:var(--mono);font-size:12px;color:var(--muted);text-decoration:none}
+  .backlink:hover{color:var(--accent2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a class="backlink" href="index.html">← subject notes</a>
+
+<header class="top">
+  <div class="kicker">Systems · Command Reference</div>
+  <h1>System commands — Linux ⇄ Windows, and the calls underneath</h1>
+  <p class="sub">Every command is really a small program that asks the kernel to do something. This maps the everyday <b>Linux</b> and <b>Windows</b> commands side-by-side, and — the useful part — links each one to the <b>C library function it runs on</b>, so a command and its header connect in your head. Companion to <a href="c-libraries-reference.html">C / Systems Headers Reference</a>.</p>
+  <div class="meta">
+    <span class="chip">Linux <b>⇄</b> Windows</span>
+    <span class="chip">every row → <b class="ok">its library call</b></span>
+    <span class="chip"><b class="blue">10</b> groups</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#bridge">0. Command → syscall</a>
+  <a href="#files">1. Files &amp; dirs</a>
+  <a href="#text">2. View &amp; search</a>
+  <a href="#proc">3. Processes &amp; jobs</a>
+  <a href="#signals">4. Signals &amp; keys</a>
+  <a href="#perms">5. Permissions &amp; users</a>
+  <a href="#sysinfo">6. System &amp; time</a>
+  <a href="#net">7. Networking</a>
+  <a href="#env">8. Environment</a>
+  <a href="#build">9. Build &amp; inspect C</a>
+  <a href="#cheat">10. Cheat-sheet</a>
+</nav>
+
+<div class="card">
+  <div class="win-note"><b>You're on Windows.</b> The Linux commands here run in <b>WSL</b> (open a terminal and type <code>wsl</code>) or a Linux VM — the same place your OSTEP / C code belongs. The Windows column shows the <b>cmd</b> / <b>PowerShell</b> equivalent so you can move between both. Where a "call underneath" links to a <span class="tag lib">header</span>, it jumps into the matching library on the reference page.</div>
+</div>
+
+<!-- 0 BRIDGE -->
+<section id="bridge">
+<h2>0 · What actually happens when you type a command</h2>
+<p class="lead">The one mental model that ties commands to the C headers you're learning.</p>
+<div class="card">
+  <p>Your <b>shell</b> (bash, zsh, PowerShell) is just a program that reads a line and runs it. For an external command it does three OS steps — the exact <code>fork → exec → wait</code> pattern from your OS course:</p>
+  <div class="f">1. fork()      // shell clones itself into a child process         → &lt;unistd.h&gt;
+2. exec("ls")  // the child REPLACES itself with the ls program      → &lt;unistd.h&gt;
+3. wait()      // the shell (parent) waits for ls to finish          → sys/wait.h</div>
+  <p>Then <code>ls</code> itself makes <b>syscalls</b> (<code>open</code>, <code>read</code>, <code>write</code>, <code>stat</code>) to do its job, and its exit code comes back to the shell through <a href="c-libraries-reference.html#syswait">sys/wait.h</a>'s <code>WEXITSTATUS</code>. So:</p>
+  <div class="key"><b>command → shell fork/exec → syscalls → kernel.</b> Every row below is a command sitting on top of one or two library calls. Learning them together is how "I know the syntax" becomes "I know what the OS does."</div>
+  <p class="small">Windows differs under the hood — the shell calls <code>CreateProcess()</code> instead of <code>fork()+exec()</code>, and functions come from the Win32 API, not POSIX — but the idea (program asks kernel via a documented call) is identical.</p>
+</div>
+</section>
+
+<!-- 1 FILES -->
+<section id="files">
+<h2>1 · Files &amp; directories</h2>
+<p class="lead">Navigating and changing the filesystem — the calls here live in <a href="c-libraries-reference.html#fcntl">fcntl.h</a>, <a href="c-libraries-reference.html#sysstat">sys/stat.h</a> and <a href="c-libraries-reference.html#stdio">stdio.h</a>.</p>
+<table>
+  <tr><th>Linux</th><th>Windows (cmd / PowerShell)</th><th>Does</th><th>Call underneath → header</th></tr>
+  <tr><td><code>ls</code> / <code>ls -l</code></td><td><code>dir</code> / <code>Get-ChildItem</code></td><td>List directory contents</td><td><code>opendir/readdir</code> + <code>lstat</code> → <a class="lib-link" href="c-libraries-reference.html#sysstat">sys/stat.h</a></td></tr>
+  <tr><td><code>pwd</code></td><td><code>cd</code> / <code>Get-Location</code></td><td>Print working directory</td><td><code>getcwd()</code> → <code>&lt;unistd.h&gt;</code></td></tr>
+  <tr><td><code>cd</code></td><td><code>cd</code> / <code>Set-Location</code></td><td>Change directory (shell builtin)</td><td><code>chdir()</code> → <code>&lt;unistd.h&gt;</code></td></tr>
+  <tr><td><code>mkdir</code></td><td><code>mkdir</code> / <code>New-Item -Type Dir</code></td><td>Make a directory</td><td><code>mkdir()</code> → <a class="lib-link" href="c-libraries-reference.html#sysstat">sys/stat.h</a></td></tr>
+  <tr><td><code>rm</code> / <code>rmdir</code></td><td><code>del</code> / <code>Remove-Item</code></td><td>Delete file / empty dir</td><td><code>unlink/remove</code> → <a class="lib-link" href="c-libraries-reference.html#stdio">stdio.h</a></td></tr>
+  <tr><td><code>cp</code></td><td><code>copy</code> / <code>Copy-Item</code></td><td>Copy a file</td><td><code>open</code>+<code>read</code>+<code>write</code> → <a class="lib-link" href="c-libraries-reference.html#fcntl">fcntl.h</a></td></tr>
+  <tr><td><code>mv</code></td><td><code>move</code> / <code>Move-Item</code></td><td>Move / rename</td><td><code>rename()</code> → <a class="lib-link" href="c-libraries-reference.html#stdio">stdio.h</a></td></tr>
+  <tr><td><code>touch</code></td><td><code>type nul &gt;f</code> / <code>New-Item</code></td><td>Create empty / update time</td><td><code>open(O_CREAT)</code> → <a class="lib-link" href="c-libraries-reference.html#fcntl">fcntl.h</a></td></tr>
+  <tr><td><code>find</code></td><td><code>where</code> / <code>Get-ChildItem -Recurse</code></td><td>Search for files</td><td>recursive <code>readdir</code>+<code>stat</code> → <a class="lib-link" href="c-libraries-reference.html#sysstat">sys/stat.h</a></td></tr>
+  <tr><td><code>ln -s</code></td><td><code>mklink</code></td><td>Make a symbolic link</td><td><code>symlink()</code> → <code>&lt;unistd.h&gt;</code></td></tr>
+</table>
+<div class="sec-note"><b>Red-team tie-in:</b> <code>rm</code>/<code>unlink</code> only removes the directory entry — the data blocks persist until reused, which is why deleted files are often recoverable in forensics. And symlinks (<code>ln -s</code>) are the core of TOCTOU file-swap attacks — see <a href="c-libraries-reference.html#sysstat">sys/stat.h</a>.</div>
+</section>
+
+<!-- 2 TEXT -->
+<section id="text">
+<h2>2 · Viewing &amp; searching text</h2>
+<p class="lead">Reading and filtering file contents — built on <a href="c-libraries-reference.html#stdio">stdio.h</a> and <a href="c-libraries-reference.html#string">string.h</a>.</p>
+<table>
+  <tr><th>Linux</th><th>Windows (cmd / PowerShell)</th><th>Does</th><th>Call underneath → header</th></tr>
+  <tr><td><code>cat</code></td><td><code>type</code> / <code>Get-Content</code></td><td>Print a whole file</td><td><code>fopen</code>+<code>fread</code> → <a class="lib-link" href="c-libraries-reference.html#stdio">stdio.h</a></td></tr>
+  <tr><td><code>less</code> / <code>more</code></td><td><code>more</code> / <code>Out-Host -Paging</code></td><td>Page through a file</td><td><code>fgets</code> loop → <a class="lib-link" href="c-libraries-reference.html#stdio">stdio.h</a></td></tr>
+  <tr><td><code>head</code> / <code>tail</code></td><td><code>Select-Object -First/-Last</code></td><td>First / last N lines</td><td><code>fgets</code> counting → <a class="lib-link" href="c-libraries-reference.html#stdio">stdio.h</a></td></tr>
+  <tr><td><code>grep</code></td><td><code>findstr</code> / <code>Select-String</code></td><td>Find lines matching a pattern</td><td><code>strstr</code>/regex → <a class="lib-link" href="c-libraries-reference.html#string">string.h</a></td></tr>
+  <tr><td><code>wc</code></td><td><code>Measure-Object</code></td><td>Count lines / words / bytes</td><td><code>fgetc</code>+<code>strlen</code> → <a class="lib-link" href="c-libraries-reference.html#string">string.h</a></td></tr>
+  <tr><td><code>sort</code></td><td><code>sort</code> / <code>Sort-Object</code></td><td>Sort lines</td><td><code>qsort</code> → <a class="lib-link" href="c-libraries-reference.html#stdlib">stdlib.h</a></td></tr>
+  <tr><td><code>diff</code></td><td><code>fc</code> / <code>Compare-Object</code></td><td>Compare two files</td><td><code>strcmp</code> per line → <a class="lib-link" href="c-libraries-reference.html#string">string.h</a></td></tr>
+</table>
+</section>
+
+<!-- 3 PROCESSES -->
+<section id="proc">
+<h2>3 · Processes &amp; jobs</h2>
+<p class="lead">Seeing and controlling running programs — the <code>fork</code>/<code>wait</code> family from <a href="c-libraries-reference.html#syswait">sys/wait.h</a> and <a href="c-libraries-reference.html#signal">signal.h</a>.</p>
+<table>
+  <tr><th>Linux</th><th>Windows (cmd / PowerShell)</th><th>Does</th><th>Call underneath → header</th></tr>
+  <tr><td><code>ps</code> / <code>ps aux</code></td><td><code>tasklist</code> / <code>Get-Process</code></td><td>List running processes</td><td>reads <code>/proc</code> (each PID = <a class="lib-link" href="c-libraries-reference.html#systypes">pid_t</a>)</td></tr>
+  <tr><td><code>top</code> / <code>htop</code></td><td><code>taskmgr</code> / <code>Get-Process</code></td><td>Live process/CPU monitor</td><td>polls <code>/proc</code> on a timer → <a class="lib-link" href="c-libraries-reference.html#systime">sys/time.h</a></td></tr>
+  <tr><td><code>kill PID</code></td><td><code>taskkill /PID</code> / <code>Stop-Process</code></td><td>Send a signal to a process</td><td><code>kill()</code> → <a class="lib-link" href="c-libraries-reference.html#signal">signal.h</a></td></tr>
+  <tr><td><code>&amp;</code> (run in background)</td><td><code>start</code> / <code>Start-Process</code></td><td>Launch without blocking</td><td><code>fork()</code> w/o <code>wait</code> → <a class="lib-link" href="c-libraries-reference.html#syswait">sys/wait.h</a></td></tr>
+  <tr><td><code>jobs</code> / <code>fg</code> / <code>bg</code></td><td>—</td><td>Manage shell background jobs</td><td>job control via <a class="lib-link" href="c-libraries-reference.html#signal">signal.h</a></td></tr>
+  <tr><td><code>wait</code> (builtin)</td><td><code>Wait-Process</code></td><td>Block until a child exits</td><td><code>waitpid()</code> → <a class="lib-link" href="c-libraries-reference.html#syswait">sys/wait.h</a></td></tr>
+  <tr><td><code>nohup</code> / <code>disown</code></td><td><code>Start-Process</code></td><td>Survive terminal closing</td><td>ignores <code>SIGHUP</code> → <a class="lib-link" href="c-libraries-reference.html#signal">signal.h</a></td></tr>
+</table>
+<div class="key"><b>Zombie check:</b> a background child (<code>&amp;</code>) that the shell never <code>wait</code>s for becomes a zombie in the process table — exactly the reaping problem <a href="c-libraries-reference.html#syswait">sys/wait.h</a> exists to solve.</div>
+</section>
+
+<!-- 4 SIGNALS -->
+<section id="signals">
+<h2>4 · Signals &amp; keyboard control</h2>
+<p class="lead">Those keyboard shortcuts are literally sending <a href="c-libraries-reference.html#signal">signal.h</a> signals to the foreground process.</p>
+<table>
+  <tr><th>Key / command</th><th>Signal sent</th><th>Effect</th><th>Header</th></tr>
+  <tr><td><code>Ctrl-C</code></td><td><code>SIGINT</code></td><td>Polite interrupt — asks the program to stop</td><td><a class="lib-link" href="c-libraries-reference.html#signal">signal.h</a></td></tr>
+  <tr><td><code>Ctrl-Z</code></td><td><code>SIGTSTP</code></td><td>Suspend to background</td><td><a class="lib-link" href="c-libraries-reference.html#signal">signal.h</a></td></tr>
+  <tr><td><code>Ctrl-\</code></td><td><code>SIGQUIT</code></td><td>Quit + core dump</td><td><a class="lib-link" href="c-libraries-reference.html#signal">signal.h</a></td></tr>
+  <tr><td><code>kill -9 PID</code></td><td><code>SIGKILL</code></td><td>Force kill — <b>cannot be caught</b></td><td><a class="lib-link" href="c-libraries-reference.html#signal">signal.h</a></td></tr>
+  <tr><td><code>kill -15 PID</code> (default)</td><td><code>SIGTERM</code></td><td>Polite "please terminate"</td><td><a class="lib-link" href="c-libraries-reference.html#signal">signal.h</a></td></tr>
+  <tr><td>(a bad memory access)</td><td><code>SIGSEGV</code></td><td>Segfault — the kernel kills you</td><td><a class="lib-link" href="c-libraries-reference.html#signal">signal.h</a></td></tr>
+</table>
+<div class="win-note"><b>Windows:</b> uses <code>Ctrl-C</code> too, but the model is different — <code>taskkill /F</code> ≈ <code>SIGKILL</code>, and there's no rich POSIX signal set. On PowerShell, <code>Stop-Process -Force</code> is the hard kill.</div>
+</section>
+
+<!-- 5 PERMS -->
+<section id="perms">
+<h2>5 · Permissions &amp; users</h2>
+<p class="lead">Who can do what — permission bits live in <a href="c-libraries-reference.html#sysstat">sys/stat.h</a>, identities in <a href="c-libraries-reference.html#systypes">sys/types.h</a>.</p>
+<table>
+  <tr><th>Linux</th><th>Windows</th><th>Does</th><th>Call underneath → header</th></tr>
+  <tr><td><code>chmod 755 f</code></td><td><code>icacls</code></td><td>Change permission bits</td><td><code>chmod()</code> → <a class="lib-link" href="c-libraries-reference.html#sysstat">sys/stat.h</a></td></tr>
+  <tr><td><code>chown user f</code></td><td><code>icacls /setowner</code></td><td>Change owner</td><td><code>chown()</code> uses <a class="lib-link" href="c-libraries-reference.html#systypes">uid_t</a></td></tr>
+  <tr><td><code>whoami</code> / <code>id</code></td><td><code>whoami</code></td><td>Show current user / IDs</td><td><code>getuid/getgid</code> → <a class="lib-link" href="c-libraries-reference.html#systypes">sys/types.h</a></td></tr>
+  <tr><td><code>sudo cmd</code></td><td><code>runas</code> / "Run as admin"</td><td>Run as another (super)user</td><td>setuid model → <a class="lib-link" href="c-libraries-reference.html#systypes">sys/types.h</a></td></tr>
+  <tr><td><code>umask</code></td><td>—</td><td>Default-permission mask for new files</td><td><code>umask()</code> → <a class="lib-link" href="c-libraries-reference.html#sysstat">sys/stat.h</a></td></tr>
+</table>
+<div class="sec-note"><b>Privilege-escalation territory:</b> misconfigured <code>chmod</code> bits (world-writable files, stray <b>SUID</b> binaries) are a top local-privesc finding. Reading <code>st_mode</code> from <a href="c-libraries-reference.html#sysstat">sys/stat.h</a> is how you audit them.</div>
+</section>
+
+<!-- 6 SYSINFO -->
+<section id="sysinfo">
+<h2>6 · System info &amp; time</h2>
+<p class="lead">Asking the machine about itself — clocks come from <a href="c-libraries-reference.html#systime">sys/time.h</a>.</p>
+<table>
+  <tr><th>Linux</th><th>Windows (cmd / PowerShell)</th><th>Does</th><th>Call underneath → header</th></tr>
+  <tr><td><code>uname -a</code></td><td><code>systeminfo</code> / <code>Get-ComputerInfo</code></td><td>OS / kernel info</td><td><code>uname()</code> → <code>&lt;sys/utsname.h&gt;</code></td></tr>
+  <tr><td><code>date</code></td><td><code>date /t</code> / <code>Get-Date</code></td><td>Current date/time</td><td><code>gettimeofday</code> → <a class="lib-link" href="c-libraries-reference.html#systime">sys/time.h</a></td></tr>
+  <tr><td><code>uptime</code></td><td><code>net statistics</code></td><td>How long the box has run</td><td>reads <code>/proc/uptime</code></td></tr>
+  <tr><td><code>df -h</code> / <code>du</code></td><td><code>wmic logicaldisk</code></td><td>Disk space / usage</td><td><code>statvfs/stat</code> → <a class="lib-link" href="c-libraries-reference.html#sysstat">sys/stat.h</a></td></tr>
+  <tr><td><code>free -h</code></td><td><code>systeminfo</code></td><td>RAM usage</td><td>reads <code>/proc/meminfo</code></td></tr>
+  <tr><td><code>lscpu</code> / <code>nproc</code></td><td><code>wmic cpu</code></td><td>CPU details / core count</td><td>reads <code>/proc/cpuinfo</code></td></tr>
+</table>
+</section>
+
+<!-- 7 NET -->
+<section id="net">
+<h2>7 · Networking</h2>
+<p class="lead">These sit on the sockets API (<code>&lt;sys/socket.h&gt;</code>) — the layer below is your <a href="../websites/networking/how-the-internet-works.html">How the Internet Works</a> page.</p>
+<table>
+  <tr><th>Linux</th><th>Windows</th><th>Does</th></tr>
+  <tr><td><code>ip a</code> / <code>ifconfig</code></td><td><code>ipconfig /all</code></td><td>Show your IP / interfaces</td></tr>
+  <tr><td><code>ping host</code></td><td><code>ping host</code></td><td>Test reachability (ICMP)</td></tr>
+  <tr><td><code>ss -tulpn</code> / <code>netstat</code></td><td><code>netstat -ano</code></td><td>Open ports &amp; connections</td></tr>
+  <tr><td><code>traceroute</code></td><td><code>tracert</code></td><td>Show every hop to a host</td></tr>
+  <tr><td><code>dig</code> / <code>nslookup</code></td><td><code>nslookup</code> / <code>Resolve-DnsName</code></td><td>DNS lookup (name → IP)</td></tr>
+  <tr><td><code>curl</code> / <code>wget</code></td><td><code>curl</code> / <code>Invoke-WebRequest</code></td><td>Fetch a URL</td></tr>
+  <tr><td><code>ssh user@host</code></td><td><code>ssh</code> (built into Win 10+)</td><td>Encrypted remote shell</td></tr>
+</table>
+<div class="sec-note"><b>Recon 101:</b> <code>ss</code>/<code>netstat</code> (what's listening) and <code>nslookup</code>/<code>traceroute</code> (what's out there) are the first commands in almost every pentest. Underneath, they all open <b>sockets</b> — the network cousin of the file descriptors in <a href="c-libraries-reference.html#fcntl">fcntl.h</a>.</div>
+</section>
+
+<!-- 8 ENV -->
+<section id="env">
+<h2>8 · Environment &amp; shell</h2>
+<p class="lead">The variables a program inherits — read/written with <a href="c-libraries-reference.html#stdlib">stdlib.h</a>'s <code>getenv/setenv</code>.</p>
+<table>
+  <tr><th>Linux (bash)</th><th>Windows (cmd / PowerShell)</th><th>Does</th><th>Call underneath → header</th></tr>
+  <tr><td><code>echo $VAR</code></td><td><code>echo %VAR%</code> / <code>$env:VAR</code></td><td>Read a variable</td><td><code>getenv()</code> → <a class="lib-link" href="c-libraries-reference.html#stdlib">stdlib.h</a></td></tr>
+  <tr><td><code>export VAR=x</code></td><td><code>set VAR=x</code> / <code>setx</code></td><td>Set a variable</td><td><code>setenv/putenv</code> → <a class="lib-link" href="c-libraries-reference.html#stdlib">stdlib.h</a></td></tr>
+  <tr><td><code>env</code> / <code>printenv</code></td><td><code>set</code> / <code>Get-ChildItem Env:</code></td><td>List all variables</td><td><code>environ[]</code> → <a class="lib-link" href="c-libraries-reference.html#stdlib">stdlib.h</a></td></tr>
+  <tr><td><code>which cmd</code></td><td><code>where cmd</code> / <code>Get-Command</code></td><td>Find a program in <code>PATH</code></td><td>searches <code>$PATH</code> dirs</td></tr>
+  <tr><td><code>alias</code> / <code>history</code></td><td><code>doskey</code> / <code>Get-History</code></td><td>Shortcuts / past commands</td><td>shell feature</td></tr>
+</table>
+<div class="sec-note"><b>Trust nothing from the environment:</b> <code>getenv("PATH")</code> and friends are attacker-influenceable — <code>PATH</code> hijacking and <code>LD_PRELOAD</code> injection both abuse env vars. See the <a href="c-libraries-reference.html#stdlib">stdlib.h</a> security note.</div>
+</section>
+
+<!-- 9 BUILD -->
+<section id="build">
+<h2>9 · Build, run &amp; inspect C — the bridge to your headers</h2>
+<p class="lead">The commands that directly involve the libraries you're studying. This is where the two pages meet.</p>
+<table>
+  <tr><th>Command</th><th>Does</th><th>Ties to</th></tr>
+  <tr><td><code>gcc prog.c -o prog</code></td><td>Compile + link a C program</td><td>the 4-stage pipeline (C Deep-Dive §1)</td></tr>
+  <tr><td><code>gcc prog.c -lm</code></td><td>Link the math library</td><td><a class="lib-link" href="c-libraries-reference.html#math">math.h</a> needs <code>-lm</code></td></tr>
+  <tr><td><code>gcc prog.c -pthread</code></td><td>Enable threads</td><td><a class="lib-link" href="c-libraries-reference.html#pthread">pthread.h</a> / <a class="lib-link" href="c-libraries-reference.html#semaphore">semaphore.h</a></td></tr>
+  <tr><td><code>./prog</code></td><td>Run it (shell fork/exec/wait)</td><td>§0 above</td></tr>
+  <tr><td><code>gdb ./prog</code></td><td>Debugger — inspect crashes</td><td>catches <code>SIGSEGV</code> → <a class="lib-link" href="c-libraries-reference.html#signal">signal.h</a></td></tr>
+  <tr><td><code>strace ./prog</code></td><td><b>Shows every syscall</b> the program makes</td><td>literally prints <code>open/read/write/mmap</code></td></tr>
+  <tr><td><code>ltrace ./prog</code></td><td>Shows every <b>library</b> call</td><td>prints <code>malloc/printf/strcpy</code></td></tr>
+  <tr><td><code>man 2 open</code> / <code>man 3 printf</code></td><td>The authoritative manual</td><td>section 2 = syscall, 3 = library</td></tr>
+</table>
+<div class="key"><b>Do this once and it clicks:</b> run <code>strace ./a.out</code> on any OSTEP program. You'll watch it call the exact functions from the <a href="c-libraries-reference.html">headers reference</a> — <code>open</code>, <code>write</code>, <code>fork</code>, <code>wait4</code>, <code>clone</code> (threads) — in real time. Commands, syscalls, and headers become one picture.</div>
+</section>
+
+<!-- 10 CHEAT -->
+<section id="cheat">
+<h2>10 · Linux ⇄ Windows quick map</h2>
+<div class="card">
+<table>
+  <tr><th>Task</th><th>Linux</th><th>Windows (cmd)</th><th>PowerShell</th></tr>
+  <tr><td>List files</td><td><code>ls</code></td><td><code>dir</code></td><td><code>Get-ChildItem</code> (<code>gci</code>)</td></tr>
+  <tr><td>Show file</td><td><code>cat</code></td><td><code>type</code></td><td><code>Get-Content</code> (<code>gc</code>)</td></tr>
+  <tr><td>Copy</td><td><code>cp</code></td><td><code>copy</code></td><td><code>Copy-Item</code></td></tr>
+  <tr><td>Move/rename</td><td><code>mv</code></td><td><code>move</code></td><td><code>Move-Item</code></td></tr>
+  <tr><td>Delete</td><td><code>rm</code></td><td><code>del</code></td><td><code>Remove-Item</code></td></tr>
+  <tr><td>Find text</td><td><code>grep</code></td><td><code>findstr</code></td><td><code>Select-String</code> (<code>sls</code>)</td></tr>
+  <tr><td>Processes</td><td><code>ps</code></td><td><code>tasklist</code></td><td><code>Get-Process</code> (<code>ps</code>)</td></tr>
+  <tr><td>Kill</td><td><code>kill</code></td><td><code>taskkill</code></td><td><code>Stop-Process</code></td></tr>
+  <tr><td>Which/where</td><td><code>which</code></td><td><code>where</code></td><td><code>Get-Command</code> (<code>gcm</code>)</td></tr>
+  <tr><td>Clear screen</td><td><code>clear</code></td><td><code>cls</code></td><td><code>Clear-Host</code> (<code>cls</code>)</td></tr>
+  <tr><td>Env var</td><td><code>$VAR</code></td><td><code>%VAR%</code></td><td><code>$env:VAR</code></td></tr>
+  <tr><td>Admin</td><td><code>sudo</code></td><td><code>runas</code></td><td><code>Start-Process -Verb RunAs</code></td></tr>
+</table>
+<div class="win-note"><b>Handy:</b> PowerShell keeps Unix-style aliases (<code>ls</code>, <code>cat</code>, <code>cp</code>, <code>rm</code>, <code>ps</code>) for many commands — so a lot of your Linux muscle memory works there too, though the flags differ.</div>
+</div>
+</section>
+
+<footer>
+  Folder: <code>RoadMap/subject-notes</code> · commands mapped to the calls in the <a href="c-libraries-reference.html">C / Systems Headers Reference</a>. POSIX examples assume Linux/WSL. Kept measured: exact syscalls a command makes vary by version/flags — confirm with <code>strace</code>.
+</footer>
+</div>
+</body>
+</html>

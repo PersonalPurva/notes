@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Writing &amp; running code on Linux — from zero · Study Notes</title>
+<style>
+  :root{
+    --bg:#0b0f17; --bg2:#111826; --card:#141d2e; --card2:#172238;
+    --ink:#e7eefc; --muted:#9fb0cc; --line:#243450;
+    --accent:#37e0a6; --accent2:#5aa9ff; --warn:#ffd166; --red:#ff6b81; --book:#c792ea; --amber:#f0a860;
+    --mono:"Cascadia Code","Fira Code",Consolas,monospace;
+    --sans:"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0f17,#0d1322 60%,#0b0f17);
+    color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:16px}
+  a{color:var(--accent2)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 90px}
+  header.top{padding:34px 26px;border-radius:18px;
+    background:radial-gradient(900px 300px at 10% -20%,rgba(240,168,96,.16),transparent),
+               radial-gradient(700px 300px at 110% 0%,rgba(55,224,166,.16),transparent),var(--card);
+    border:1px solid var(--line);margin-bottom:22px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--amber);text-transform:uppercase}
+  h1{margin:.25em 0 .15em;font-size:30px;line-height:1.2}
+  .sub{color:var(--muted);font-size:15px}
+  .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
+  .chip b{color:var(--amber)}
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(11,15,23,.82);
+    backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;
+    padding:10px 12px;margin-bottom:24px;display:flex;flex-wrap:wrap;gap:6px}
+  nav.toc a{font-size:12.5px;text-decoration:none;color:var(--muted);
+    padding:6px 10px;border-radius:8px;border:1px solid transparent}
+  nav.toc a:hover{color:var(--ink);border-color:var(--line);background:var(--bg2)}
+  section{margin:30px 0}
+  h2{font-size:22px;border-left:4px solid var(--amber);padding-left:12px;margin-bottom:6px}
+  h3{font-size:16px;margin:18px 0 4px;color:var(--accent)}
+  .lead{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  .step{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+  .num{font-family:var(--mono);font-weight:700;color:var(--amber);background:var(--bg2);border:1px solid var(--line);
+    border-radius:8px;min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .subh{font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);margin:14px 0 4px}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:6px;
+    border:1px solid var(--line);color:var(--muted);vertical-align:middle}
+  .tag.sec{color:var(--red);border-color:rgba(255,107,129,.4)}
+  .tag.os{color:var(--accent2);border-color:rgba(90,169,255,.4)}
+  .tag.gotcha{color:var(--warn);border-color:rgba(255,209,102,.4)}
+  .f{font-family:var(--mono);background:#0a0e16;border:1px solid var(--line);white-space:pre;
+    border-radius:10px;padding:12px 14px;margin:10px 0;color:var(--ink);overflow-x:auto;font-size:13.5px;line-height:1.55}
+  .f .c{color:var(--muted)} .f .p{color:var(--amber)} .f .o{color:var(--accent)}
+  .key{background:linear-gradient(0deg,rgba(240,168,96,.08),transparent);border-left:3px solid var(--amber);
+    padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;color:var(--ink)}
+  .key b{color:var(--amber)}
+  .sec-note{background:rgba(255,107,129,.07);border-left:3px solid var(--red);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+  .sec-note b{color:var(--red)}
+  .win-note{background:rgba(199,146,234,.07);border-left:3px solid var(--book);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+  .win-note b{color:var(--book)}
+  code{font-family:var(--mono);background:var(--bg2);padding:1px 6px;border-radius:5px;font-size:.92em;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);color:var(--amber);font-family:var(--mono);font-size:12px;letter-spacing:.5px}
+  td code{white-space:nowrap}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .small{font-size:13px;color:var(--muted)}
+  .ok{color:var(--accent)} .blue{color:var(--accent2)} .y{color:var(--warn)} .r{color:var(--red)} .pur{color:var(--book)} .am{color:var(--amber)}
+  .backlink{display:inline-block;margin-bottom:16px;font-family:var(--mono);font-size:12px;color:var(--muted);text-decoration:none}
+  .backlink:hover{color:var(--amber)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a class="backlink" href="index.html">← subject notes</a>
+
+<header class="top">
+  <div class="kicker">Linux · Hands-on</div>
+  <h1>Writing &amp; running code on Linux — the actual keystrokes</h1>
+  <p class="sub">The practical loop: get a Linux shell, write a file, turn it into a running program, fix the errors. Focused on <b>C</b> (your OS course), plus <b>bash scripts</b> and <b>Python</b>. Pairs with the <a href="system-commands.html">command reference</a> and <a href="c-libraries-reference.html">headers reference</a>.</p>
+  <div class="meta">
+    <span class="chip">write → <b>compile</b> → run</span>
+    <span class="chip">copy-paste <b class="am">commands</b></span>
+    <span class="chip">Linux VM · <b>VirtualBox</b></span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#setup">0. Get Linux (WSL)</a>
+  <a href="#loop">1. The core loop</a>
+  <a href="#write">2. Writing (editors)</a>
+  <a href="#c">3. C: compile &amp; run</a>
+  <a href="#errors">4. Common errors</a>
+  <a href="#make">5. Multi-file &amp; make</a>
+  <a href="#bash">6. Bash scripts</a>
+  <a href="#python">7. Python &amp; others</a>
+  <a href="#debug">8. Debug &amp; inspect</a>
+  <a href="#project">9. A tiny project</a>
+  <a href="#cheat">10. Cheat-sheet</a>
+</nav>
+
+<!-- 0 SETUP -->
+<section id="setup">
+<h2>0 · First: your Linux VM in VirtualBox</h2>
+<p class="lead">You run Linux inside <b>Oracle VirtualBox</b> — a complete Linux machine in a window on Windows. It's already installed, so this is about getting it ready to code in (plus two VirtualBox tricks that make OS work much safer).</p>
+<div class="card">
+  <div class="step"><div class="num">1</div><div>Open <b>VirtualBox</b> → select your Linux VM → <b>Start</b>. Log in, then open a <b>Terminal</b> (on Ubuntu: <code>Ctrl-Alt-T</code>, or search "Terminal" in the apps).</div></div>
+  <div class="step"><div class="num">2</div><div>Update the system once:
+  <div class="f"><span class="p">$</span> sudo apt update && sudo apt upgrade -y</div>
+  <span class="small">(<code>apt</code> = Ubuntu/Debian. If your VM is Fedora it's <code>dnf</code>; Arch it's <code>pacman</code>.)</span></div></div>
+  <div class="step"><div class="num">3</div><div>Install the build tools you'll need for C:
+  <div class="f"><span class="p">$</span> sudo apt install build-essential gdb valgrind -y
+<span class="c"># build-essential = gcc, g++, make. gdb = debugger. valgrind = memory checker.</span></div></div></div>
+  <div class="step"><div class="num">4</div><div>Install <b>Guest Additions</b> (shared clipboard, auto-resizing window, shared folders) — a big usability jump. In the VM window menu: <b>Devices → Insert Guest Additions CD image…</b>, then run it and reboot.</div></div>
+  <div class="key"><b>Where your files live:</b> everything is <b>inside the VM</b> — your home is <code>~</code> (= <code>/home/yourname</code>). Unlike WSL there is <b>no <code>/mnt/c</code></b>; the VM is a separate computer. Keep projects in <code>~/os</code> or <code>~/code</code>.</div>
+  <div class="key"><b>Snapshots — your OS-lab superpower.</b> Before anything risky (kernel tinkering, a script that might break the system), take a snapshot: VirtualBox <b>Machine → Take Snapshot</b>. If you wreck the VM, roll back in seconds instead of reinstalling — the perfect safety net for OSTEP experiments.</div>
+  <div class="win-note"><b>Moving files Windows ↔ VM:</b> add a <b>Shared Folder</b> (VM <b>Settings → Shared Folders</b>, pick a Windows folder, tick <i>auto-mount</i>) — it appears under <code>/media/sf_&lt;name&gt;</code> in Linux (once: <code>sudo usermod -aG vboxsf $USER</code>, then reboot). Or just keep everything inside the VM — cleanest for coursework.</div>
+  <div class="win-note"><b>Editor:</b> install VS Code <i>inside</i> the VM (<code>sudo snap install --classic code</code>, or download the <code>.deb</code>) and run <code>code .</code> — it runs natively in Linux. Or stay in the terminal with <code>nano</code>/<code>vim</code> (§2).</div>
+</div>
+</section>
+
+<!-- 1 LOOP -->
+<section id="loop">
+<h2>1 · The loop every language follows</h2>
+<p class="lead">Whatever the language, you repeat the same three moves. Only step 2 differs.</p>
+<div class="card">
+  <table>
+    <tr><th>Step</th><th>Compiled (C, C++)</th><th>Interpreted (Python, bash)</th></tr>
+    <tr><td><b>1. Write</b></td><td colspan="2">Edit a text file (<code>prog.c</code>, <code>script.py</code>) in an editor.</td></tr>
+    <tr><td><b>2. Build</b></td><td>Compile to a machine-code binary: <code>gcc prog.c -o prog</code></td><td><i>No build step</i> — the interpreter reads the file directly.</td></tr>
+    <tr><td><b>3. Run</b></td><td><code>./prog</code></td><td><code>python3 script.py</code> / <code>./script.sh</code></td></tr>
+  </table>
+  <div class="key"><b>Compiled vs interpreted in one line:</b> C is translated <i>once</i> into a standalone binary the CPU runs directly (fast, but you must rebuild after every edit). Python/bash are read line-by-line <i>each run</i> by an interpreter (slower, but no build). See the 4-stage compile pipeline in <a href="c-deep-dive.html">C — Deep Dive §1</a>.</div>
+</div>
+</section>
+
+<!-- 2 WRITE -->
+<section id="write">
+<h2>2 · Writing the file — pick one editor</h2>
+<p class="lead">You need exactly one text editor you're comfortable in. Here are the three that matter, easiest first.</p>
+
+<h3>nano — the no-learning-curve one</h3>
+<div class="card">
+  <div class="f"><span class="p">$</span> nano hello.c</div>
+  <p>Type normally. The shortcuts are shown at the bottom bar (<code>^</code> means Ctrl):</p>
+  <table>
+    <tr><th>Keys</th><th>Does</th></tr>
+    <tr><td><code>Ctrl-O</code>, then Enter</td><td>Save (write "out")</td></tr>
+    <tr><td><code>Ctrl-X</code></td><td>Exit</td></tr>
+    <tr><td><code>Ctrl-W</code></td><td>Search</td></tr>
+    <tr><td><code>Ctrl-K</code> / <code>Ctrl-U</code></td><td>Cut line / paste</td></tr>
+  </table>
+  <div class="key"><b>Start here.</b> nano is enough for everything on this page. Learn vim later, not now.</div>
+</div>
+
+<h3>vim — worth surviving in (it's on every server)</h3>
+<div class="card">
+  <p>vim has <b>modes</b>, which trips up everyone once. Open with <code>vim hello.c</code>. You start in <b>Normal</b> mode (keys = commands, not text).</p>
+  <table>
+    <tr><th>Keys</th><th>Does</th></tr>
+    <tr><td><code>i</code></td><td>Enter <b>Insert</b> mode — now you can type</td></tr>
+    <tr><td><code>Esc</code></td><td>Back to Normal mode</td></tr>
+    <tr><td><code>:w</code></td><td>Save</td></tr>
+    <tr><td><code>:q</code> / <code>:q!</code></td><td>Quit / quit without saving</td></tr>
+    <tr><td><code>:wq</code> or <code>ZZ</code></td><td>Save and quit</td></tr>
+  </table>
+  <div class="key"><b>The famous "how do I exit vim":</b> press <code>Esc</code>, then type <code>:q!</code> and Enter. That's the escape hatch — memorise just that at first.</div>
+</div>
+
+<h3>VS Code — the comfortable one</h3>
+<div class="card">
+  <p>From your project folder in the VM's terminal: <code>code .</code> opens the whole folder (install VS Code inside the VM first — see §0). You get a real editor, file tree, and an integrated terminal (<code>Ctrl-`</code>) — all inside Linux, so you compile and run right there.</p>
+</div>
+</section>
+
+<!-- 3 C -->
+<section id="c">
+<h2>3 · C — the full write-compile-run cycle</h2>
+<p class="lead">Your main language for the OS course. Here's the entire loop, start to finish.</p>
+<div class="card">
+  <div class="subh">1 · Write <code>hello.c</code></div>
+  <div class="f"><span class="c">#include &lt;stdio.h&gt;</span>
+int main(void) {
+    printf(<span class="o">"Hello, Linux\n"</span>);
+    return 0;
+}</div>
+  <div class="subh">2 · Compile it</div>
+  <div class="f"><span class="p">$</span> gcc hello.c -o hello
+<span class="c"># gcc = the compiler · hello.c = input · -o hello = name the output "hello"</span></div>
+  <p class="small">No output = success (Unix is quiet when things work). You now have a binary called <code>hello</code>.</p>
+  <div class="subh">3 · Run it</div>
+  <div class="f"><span class="p">$</span> ./hello
+<span class="o">Hello, Linux</span></div>
+  <div class="key"><b>Why <code>./</code>?</b> For safety, Linux does <b>not</b> look in the current folder for programs (that's a <code>PATH</code> thing). <code>./hello</code> says "run the <code>hello</code> in <i>this</i> directory." Forgetting it gives <code>command not found</code>.</div>
+</div>
+
+<div class="card">
+  <div class="subh">The gcc flags you should always/often use</div>
+  <table>
+    <tr><th>Flag</th><th>What it does</th><th>When</th></tr>
+    <tr><td><code>-o name</code></td><td>Name the output (else it's <code>a.out</code>)</td><td>always</td></tr>
+    <tr><td><code>-Wall -Wextra</code></td><td>Turn on <b>warnings</b> — catches real bugs early</td><td>always</td></tr>
+    <tr><td><code>-g</code></td><td>Include debug info (for <code>gdb</code>)</td><td>while developing</td></tr>
+    <tr><td><code>-std=c11</code></td><td>Use a specific C standard</td><td>often</td></tr>
+    <tr><td><code>-O2</code></td><td>Optimise for speed</td><td>release builds</td></tr>
+    <tr><td><code>-pthread</code></td><td>Enable threads</td><td>with <a href="c-libraries-reference.html#pthread">pthread.h</a> / <a href="c-libraries-reference.html#semaphore">semaphore.h</a></td></tr>
+    <tr><td><code>-lm</code></td><td>Link the math library</td><td>with <a href="c-libraries-reference.html#math">math.h</a></td></tr>
+  </table>
+  <div class="key">A good everyday build: <code>gcc -Wall -Wextra -g hello.c -o hello</code>. Add <code>-pthread</code> / <code>-lm</code> when the code needs them.</div>
+</div>
+</section>
+
+<!-- 4 ERRORS -->
+<section id="errors">
+<h2>4 · The errors you'll actually hit (and the fix)</h2>
+<p class="lead">Ninety percent of early Linux-coding pain is one of these five. Recognise them and you're unblocked.</p>
+<table>
+  <tr><th>Message</th><th>Means</th><th>Fix</th></tr>
+  <tr><td><code>command not found</code></td><td>Shell can't find that program</td><td>Typo, or forgot <code>./</code> before your binary, or tool not installed (<code>apt install</code> it)</td></tr>
+  <tr><td><code>Permission denied</code></td><td>File isn't marked executable</td><td><code>chmod +x file</code> — see <a href="system-commands.html#perms">permissions</a></td></tr>
+  <tr><td><code>undefined reference to `sqrt`</code></td><td>Function's <i>library</i> wasn't linked</td><td>Add the link flag: <code>-lm</code> (math), <code>-pthread</code> (threads)</td></tr>
+  <tr><td><code>fatal error: X.h: No such file</code></td><td>A header can't be found</td><td>Install the dev package, or for <code>"local.h"</code> put the file next to your <code>.c</code> (see <a href="c-libraries-reference.html#common">common.h</a>)</td></tr>
+  <tr><td><code>Segmentation fault (core dumped)</code></td><td>Bad memory access at runtime</td><td>Rebuild with <code>-g</code>, run under <code>gdb</code> / <code>valgrind</code> (§8)</td></tr>
+</table>
+<div class="key"><b>Read the first error, not the last.</b> One mistake often cascades into 20 messages — the top one is usually the real cause. Fix it, recompile, repeat.</div>
+</section>
+
+<!-- 5 MAKE -->
+<section id="make">
+<h2>5 · More than one file — and <code>make</code></h2>
+<p class="lead">Real projects (including OSTEP homework) split into several files and use a <code>Makefile</code> so you don't retype gcc every time.</p>
+<div class="card">
+  <div class="subh">Compiling multiple files</div>
+  <div class="f"><span class="p">$</span> gcc main.c utils.c -o app     <span class="c"># compile &amp; link both together</span></div>
+  <div class="subh">A minimal Makefile</div>
+  <div class="f">app: main.c utils.c
+<span class="am">→</span>gcc -Wall -g main.c utils.c -o app
+
+clean:
+<span class="am">→</span>rm -f app</div>
+  <div class="sec-note"><b>The #1 Makefile gotcha:</b> the indented lines <b>must start with a real TAB</b>, not spaces (shown as <span class="am">→</span> above). Spaces give <code>Missing separator</code>. This catches everyone once.</div>
+  <p>Then just:</p>
+  <div class="f"><span class="p">$</span> make        <span class="c"># builds "app" (only rebuilds what changed)</span>
+<span class="p">$</span> ./app
+<span class="p">$</span> make clean  <span class="c"># removes the binary</span></div>
+  <div class="key">OSTEP code ships with Makefiles — now <code>make</code> then <code>./a.out</code> is all you need. <code>make</code> is smart: it only recompiles files you edited.</div>
+</div>
+</section>
+
+<!-- 6 BASH -->
+<section id="bash">
+<h2>6 · Bash scripts — "coding" the shell itself</h2>
+<p class="lead">A script is just commands in a file. This is genuinely writing code on Linux — and the everyday automation/pentest glue.</p>
+<div class="card">
+  <div class="subh">1 · Write <code>run.sh</code></div>
+  <div class="f"><span class="p">#!/bin/bash</span>          <span class="c"># the "shebang" — says run me with bash</span>
+echo "Building..."
+gcc -Wall main.c -o app
+echo "Running..."
+./app</div>
+  <div class="subh">2 · Make it executable, then run</div>
+  <div class="f"><span class="p">$</span> chmod +x run.sh   <span class="c"># mark it runnable (needed once)</span>
+<span class="p">$</span> ./run.sh
+<span class="c"># or skip chmod and run it explicitly:</span>
+<span class="p">$</span> bash run.sh</div>
+  <div class="key"><b>The shebang <code>#!/bin/bash</code></b> on line 1 tells Linux which interpreter to feed the file to. Same trick works for Python: <code>#!/usr/bin/env python3</code>.</div>
+  <p class="small">Script basics: variables <code>NAME="x"</code> (no spaces around <code>=</code>), use them as <code>$NAME</code>; <code>if [ -f file ]; then … fi</code>; <code>for x in *.c; do … done</code>. Bash is picky about spaces inside <code>[ ]</code>.</p>
+  <div class="sec-note"><b>Red-team relevance:</b> bash scripting is the backbone of recon automation and CTF glue. And <code>chmod +x</code> then running is exactly how a downloaded payload gets executed — worth understanding from both sides.</div>
+</div>
+</section>
+
+<!-- 7 PYTHON -->
+<section id="python">
+<h2>7 · Python &amp; other languages — no build step</h2>
+<div class="card">
+  <table>
+    <tr><th>Language</th><th>Write</th><th>Run</th></tr>
+    <tr><td>Python</td><td><code>app.py</code></td><td><code>python3 app.py</code></td></tr>
+    <tr><td>C++</td><td><code>app.cpp</code></td><td><code>g++ -Wall app.cpp -o app</code> then <code>./app</code></td></tr>
+    <tr><td>Bash</td><td><code>run.sh</code></td><td><code>bash run.sh</code> or <code>./run.sh</code></td></tr>
+    <tr><td>Java</td><td><code>App.java</code></td><td><code>javac App.java</code> then <code>java App</code></td></tr>
+  </table>
+  <div class="key"><b>Python virtual environments</b> (keep project libraries separate — you'll want this):
+  <div class="f"><span class="p">$</span> python3 -m venv .venv        <span class="c"># make an isolated env</span>
+<span class="p">$</span> source .venv/bin/activate    <span class="c"># turn it on</span>
+<span class="p">$</span> pip install requests         <span class="c"># installs into THIS project only</span>
+<span class="p">$</span> deactivate                   <span class="c"># turn it off</span></div>
+  </div>
+  <p class="small">Deep-dive on the language itself is in your <a href="python-deep-dive.html">Python</a> and <a href="cpp-deep-dive.html">C++</a> notes — this page is just "how to run it on Linux."</p>
+</div>
+</section>
+
+<!-- 8 DEBUG -->
+<section id="debug">
+<h2>8 · Debug &amp; inspect — see what your program really does</h2>
+<p class="lead">The three tools that turn "it crashed" into "here's exactly why." All installed in §0.</p>
+<table>
+  <tr><th>Tool</th><th>Use</th><th>Best for</th></tr>
+  <tr><td><code>gdb ./prog</code></td><td>Step through, set breakpoints, inspect variables</td><td>Segfaults, logic bugs</td></tr>
+  <tr><td><code>valgrind ./prog</code></td><td>Reports memory leaks &amp; invalid access</td><td>Your C <a href="c-libraries-reference.html#stdlib">malloc/free</a> bugs</td></tr>
+  <tr><td><code>strace ./prog</code></td><td>Prints every <b>syscall</b> live</td><td>Seeing <a href="c-libraries-reference.html#fcntl">open</a>/<a href="c-libraries-reference.html#syswait">fork/wait</a> happen</td></tr>
+</table>
+<div class="card">
+  <div class="subh">gdb in 6 commands</div>
+  <div class="f"><span class="p">$</span> gcc -g crash.c -o crash   <span class="c"># -g is required for gdb to show source</span>
+<span class="p">$</span> gdb ./crash
+<span class="p">(gdb)</span> run          <span class="c"># run until it crashes</span>
+<span class="p">(gdb)</span> bt           <span class="c"># backtrace — WHERE it crashed</span>
+<span class="p">(gdb)</span> break main   <span class="c"># pause at a function</span>
+<span class="p">(gdb)</span> print x      <span class="c"># show a variable's value</span>
+<span class="p">(gdb)</span> quit</div>
+  <div class="key"><b>The one-two punch for a segfault:</b> <code>gdb ./prog</code> → <code>run</code> → <code>bt</code>. The backtrace points at the exact line. Then <code>valgrind</code> tells you if it's a memory bug. This is core exploit-dev / debugging muscle.</div>
+</div>
+<div class="sec-note"><b>Security lens:</b> <code>gdb</code> is the reverse-engineer's microscope (inspect crashes, faulting addresses), <code>strace</code> exposes what a suspicious binary touches, and <code>valgrind</code> finds the use-after-free / overflow bugs that become CVEs. Learning to run code on Linux <i>is</i> learning your red-team toolkit.</div>
+</section>
+
+<!-- 9 PROJECT -->
+<section id="project">
+<h2>9 · Put it together — a tiny project from scratch</h2>
+<p class="lead">The whole workflow in eight lines. Do this once and the loop is yours.</p>
+<div class="card">
+  <div class="f"><span class="p">$</span> mkdir ~/os/lab1 && cd ~/os/lab1   <span class="c"># make + enter a project folder</span>
+<span class="p">$</span> nano hello.c                       <span class="c"># write code (Ctrl-O, Ctrl-X)</span>
+<span class="p">$</span> gcc -Wall -g hello.c -o hello      <span class="c"># build</span>
+<span class="p">$</span> ./hello                            <span class="c"># run</span>
+<span class="p">$</span> git init && git add . && git commit -m "lab1"   <span class="c"># save history</span></div>
+  <div class="key"><b>The habit loop:</b> edit → <code>gcc</code> (or <code>make</code>) → <code>./run</code> → read the first error → repeat. After a week it's automatic, and every OSTEP program follows exactly this.</div>
+</div>
+</section>
+
+<!-- 10 CHEAT -->
+<section id="cheat">
+<h2>10 · One-screen cheat-sheet</h2>
+<div class="card">
+<table>
+  <tr><th>Goal</th><th>Command</th></tr>
+  <tr><td>Get Linux (once)</td><td><code>wsl --install</code> → <code>sudo apt install build-essential gdb valgrind</code></td></tr>
+  <tr><td>Write a file</td><td><code>nano file.c</code> (save <code>Ctrl-O</code>, exit <code>Ctrl-X</code>)</td></tr>
+  <tr><td>Compile C</td><td><code>gcc -Wall -g file.c -o app</code></td></tr>
+  <tr><td>Compile with threads / math</td><td><code>gcc … -pthread</code> · <code>gcc … -lm</code></td></tr>
+  <tr><td>Run a binary</td><td><code>./app</code></td></tr>
+  <tr><td>Make a script runnable</td><td><code>chmod +x run.sh</code> → <code>./run.sh</code></td></tr>
+  <tr><td>Run Python</td><td><code>python3 app.py</code></td></tr>
+  <tr><td>Build a project</td><td><code>make</code> → <code>./app</code> → <code>make clean</code></td></tr>
+  <tr><td>Debug a crash</td><td><code>gdb ./app</code> → <code>run</code> → <code>bt</code></td></tr>
+  <tr><td>Check memory</td><td><code>valgrind ./app</code></td></tr>
+  <tr><td>Watch syscalls</td><td><code>strace ./app</code></td></tr>
+  <tr><td>Read the manual</td><td><code>man 3 printf</code> · <code>man 2 open</code></td></tr>
+</table>
+<div class="key"><b>Two habits worth the whole page:</b> (1) always compile with <code>-Wall -g</code> — free bug-catching. (2) When stuck, <code>man</code> the function or run under <code>gdb</code>/<code>strace</code> instead of guessing.</div>
+</div>
+</section>
+
+<footer>
+  Folder: <code>RoadMap/subject-notes</code> · the hands-on companion to the <a href="system-commands.html">command reference</a> and <a href="c-libraries-reference.html">headers reference</a>. Assumes a Linux VM in VirtualBox / Ubuntu (§0). Kept practical &amp; measured — exact package names/flags can vary by distro.
+</footer>
+</div>
+</body>
+</html>

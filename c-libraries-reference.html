@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C / Systems Headers — Reference · Study Notes</title>
+<style>
+  :root{
+    --bg:#0b0f17; --bg2:#111826; --card:#141d2e; --card2:#172238;
+    --ink:#e7eefc; --muted:#9fb0cc; --line:#243450;
+    --accent:#37e0a6; --accent2:#5aa9ff; --warn:#ffd166; --red:#ff6b81; --book:#c792ea;
+    --mono:"Cascadia Code","Fira Code",Consolas,monospace;
+    --sans:"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0f17,#0d1322 60%,#0b0f17);
+    color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:16px}
+  a{color:var(--accent2)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 90px}
+  header.top{padding:34px 26px;border-radius:18px;
+    background:radial-gradient(900px 300px at 10% -20%,rgba(55,224,166,.18),transparent),
+               radial-gradient(700px 300px at 110% 0%,rgba(90,169,255,.18),transparent),var(--card);
+    border:1px solid var(--line);margin-bottom:22px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+  h1{margin:.25em 0 .15em;font-size:30px;line-height:1.2}
+  .sub{color:var(--muted);font-size:15px}
+  .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
+  .chip b{color:var(--accent)}
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(11,15,23,.82);
+    backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;
+    padding:10px 12px;margin-bottom:24px;display:flex;flex-wrap:wrap;gap:6px}
+  nav.toc a{font-size:12.5px;text-decoration:none;color:var(--muted);
+    padding:6px 10px;border-radius:8px;border:1px solid transparent}
+  nav.toc a:hover{color:var(--ink);border-color:var(--line);background:var(--bg2)}
+  section{margin:30px 0}
+  h2{font-size:22px;border-left:4px solid var(--accent);padding-left:12px;margin-bottom:6px}
+  .lead{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+  details[open]{border-color:var(--accent)}
+  summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  summary::-webkit-details-marker{display:none}
+  summary:hover{background:var(--card2)}
+  .qid{font-family:var(--mono);color:var(--accent);flex:0 0 auto}
+  .qtext{color:var(--ink);font-weight:600}
+  .ans{padding:2px 18px 18px 18px;border-top:1px dashed var(--line);color:var(--ink)}
+  .ans p{margin:10px 0}
+  .ans ul,.ans ol{margin:8px 0 8px 2px;padding-left:20px}
+  .ans li{margin:5px 0}
+  .subh{font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);margin:14px 0 4px}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:6px;
+    border:1px solid var(--line);color:var(--muted);vertical-align:middle}
+  .tag.sec{color:var(--red);border-color:rgba(255,107,129,.4)}
+  .tag.os{color:var(--accent2);border-color:rgba(90,169,255,.4)}
+  .tag.gotcha{color:var(--warn);border-color:rgba(255,209,102,.4)}
+  .tag.book{color:var(--book);border-color:rgba(199,146,234,.45)}
+  .tag.std{color:var(--accent);border-color:rgba(55,224,166,.4)}
+  .f{font-family:var(--mono);background:var(--bg2);border:1px solid var(--line);white-space:pre;
+    border-radius:8px;padding:10px 12px;margin:10px 0;color:var(--ink);overflow-x:auto;font-size:13.5px}
+  .key{background:linear-gradient(0deg,rgba(55,224,166,.08),transparent);border-left:3px solid var(--accent);
+    padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;color:var(--ink)}
+  .key b{color:var(--accent)}
+  .sec-note{background:rgba(255,107,129,.07);border-left:3px solid var(--red);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+  .sec-note b{color:var(--red)}
+  .book-note{background:rgba(199,146,234,.07);border-left:3px solid var(--book);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+  .book-note b{color:var(--book)}
+  code{font-family:var(--mono);background:var(--bg2);padding:1px 6px;border-radius:5px;font-size:.92em;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);color:var(--accent);font-family:var(--mono);font-size:12px;letter-spacing:.5px}
+  td code{white-space:nowrap}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .small{font-size:13px;color:var(--muted)}
+  .ok{color:var(--accent)} .blue{color:var(--accent2)} .y{color:var(--warn)} .r{color:var(--red)} .pur{color:var(--book)}
+  .backlink{display:inline-block;margin-bottom:16px;font-family:var(--mono);font-size:12px;color:var(--muted);text-decoration:none}
+  .backlink:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a class="backlink" href="index.html">← subject notes</a>
+
+<header class="top">
+  <div class="kicker">C Language · Header &amp; Library Reference</div>
+  <h1>The headers you keep seeing — what each one is for</h1>
+  <p class="sub">A reference for the exact set of headers in your OS/systems code. For each: <b>what it's for</b>, the <b>functions you should actually know</b>, and the <b>common things &amp; gotchas</b> — with a Red-Team / OS-internals lens. Companion to <a href="c-deep-dive.html">C — Deep Dive §0</a>.</p>
+  <div class="meta">
+    <span class="chip"><b>13</b> headers</span>
+    <span class="chip">tags: <b class="ok">std</b> · <b class="blue">POSIX/OS</b> · <b class="pur">book</b></span>
+    <span class="chip">grouped by <b>job</b></span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#primer">0. How headers work</a>
+  <a href="#std">1. Standard essentials</a>
+  <a href="#files">2. Types &amp; files</a>
+  <a href="#proc">3. Processes · signals · time</a>
+  <a href="#threads">4. Threads &amp; sync</a>
+  <a href="#book">5. Book/course helpers</a>
+  <a href="#cheat">6. Cheat-sheet</a>
+</nav>
+
+<!-- 0 PRIMER -->
+<section id="primer">
+<h2>0 · First: what a header even is (and how linking works)</h2>
+<p class="lead">Two-minute foundation so the rest makes sense — because half of "library" confusion is really about headers vs linking.</p>
+<div class="card">
+  <p><b>A header (<code>.h</code>) is a promise, not the code.</b> <code>#include &lt;stdio.h&gt;</code> just pastes in <i>declarations</i> ("a function <code>printf</code> exists, takes these args") so the compiler can check your calls. The actual machine code lives in a compiled <i>library</i> that the <b>linker</b> attaches afterward.</p>
+  <p><span class="subh" style="display:inline">&lt;angle&gt; vs "quotes"</span> — <code>#include &lt;stdio.h&gt;</code> searches system paths (standard/OS headers); <code>#include "common.h"</code> searches your project folder first (your own headers). That punctuation alone tells you "standard" vs "someone's code".</p>
+  <table>
+    <tr><th>Situation</th><th>What you do</th></tr>
+    <tr><td>Standard C header (stdio, stdlib, string, math…)</td><td>Just <code>#include</code> it — libc links automatically…</td></tr>
+    <tr><td>…except <code>&lt;math.h&gt;</code></td><td>Add <code>-lm</code> at link time: <code>gcc a.c -lm</code></td></tr>
+    <tr><td><code>&lt;pthread.h&gt;</code></td><td>Add <code>-pthread</code>: <code>gcc a.c -pthread</code></td></tr>
+    <tr><td>POSIX headers (<code>sys/*</code>, <code>fcntl.h</code>, <code>unistd.h</code>)</td><td>Link automatically, <b>but only exist on Linux/macOS</b></td></tr>
+  </table>
+  <div class="sec-note"><b>Windows reality check:</b> you're on Windows. The POSIX headers here (<code>sys/wait.h</code>, <code>sys/stat.h</code>, <code>fcntl.h</code>, <code>pthread.h</code>, <code>semaphore.h</code>, <code>signal.h</code>) are <b>not native</b> to MSVC. To actually run this OS code, use <b>WSL</b> (Windows Subsystem for Linux) or a Linux VM — that's the real environment these headers assume, and it's the environment your OSTEP work belongs in anyway.</div>
+  <div class="key"><b>man pages = the truth.</b> On Linux: <code>man 3 printf</code> (section 3 = C library functions), <code>man 2 open</code> (section 2 = raw syscalls). If you remember one habit from this page: when unsure about a function, <code>man</code> it. Section 2 vs 3 even tells you "syscall" vs "library wrapper".</div>
+</div>
+</section>
+
+<!-- 1 STANDARD ESSENTIALS -->
+<section id="std">
+<h2>1 · Standard C essentials</h2>
+<p class="lead">Pure ISO C — present everywhere, Windows included. The bread and butter.</p>
+
+<details>
+<summary><span class="qid">stdio.h</span><span class="qtext">Buffered input / output</span> <span class="tag std">std</span> <span class="tag sec">security</span></summary>
+<div class="ans">
+  <p><b>For:</b> reading/printing text and files through <i>buffered</i> streams. It's a friendly wrapper over the raw <code>read()/write()</code> syscalls (see <code>fcntl.h</code>).</p>
+  <div class="subh">Functions to know</div>
+  <table>
+    <tr><th>Function</th><th>Does</th></tr>
+    <tr><td><code>printf / fprintf</code></td><td>Formatted print to stdout / any stream</td></tr>
+    <tr><td><code>snprintf</code></td><td><span class="ok">Safe</span> formatted print into a sized buffer (prefer over <code>sprintf</code>)</td></tr>
+    <tr><td><code>scanf / sscanf</code></td><td>Parse formatted input (from stdin / a string)</td></tr>
+    <tr><td><code>fopen / fclose</code></td><td>Open / close a <code>FILE*</code> stream</td></tr>
+    <tr><td><code>fgets</code></td><td><span class="ok">Safe</span> line read (bounded) — use instead of <code>gets</code></td></tr>
+    <tr><td><code>fread / fwrite</code></td><td>Binary block I/O</td></tr>
+    <tr><td><code>perror / fflush</code></td><td>Print last error / force-flush buffer</td></tr>
+  </table>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li>Streams: <code>stdin</code>, <code>stdout</code> (line-buffered to a terminal), <code>stderr</code> (unbuffered — use it for errors).</li>
+    <li><b>Buffering bites you:</b> a <code>printf</code> without <code>\n</code> may not appear before a crash or <code>fork()</code>. Call <code>fflush(stdout)</code> when it matters.</li>
+    <li>Always check returns: <code>fopen</code> can return <code>NULL</code>; <code>scanf</code> returns how many items it matched.</li>
+    <li><code>sprintf</code> and <code>gets</code> are the classic overflow tools — <code>gets</code> is removed from modern C. Use <code>snprintf</code> / <code>fgets</code>.</li>
+  </ul>
+  <div class="sec-note"><b>Format-string vuln:</b> never <code>printf(user_input)</code> — an attacker's <code>%x%x%n</code> reads/writes memory. Always <code>printf("%s", user_input)</code>.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">stdlib.h</span><span class="qtext">Memory, conversions, process control</span> <span class="tag std">std</span> <span class="tag sec">security</span></summary>
+<div class="ans">
+  <p><b>For:</b> the general utility belt — heap allocation, number conversions, <code>exit</code>, random, sorting.</p>
+  <div class="subh">Functions to know</div>
+  <table>
+    <tr><th>Function</th><th>Does</th></tr>
+    <tr><td><code>malloc / calloc</code></td><td>Allocate heap memory (<code>calloc</code> also zeroes it)</td></tr>
+    <tr><td><code>realloc</code></td><td>Resize a block — <b>may move it</b>, returns new pointer</td></tr>
+    <tr><td><code>free</code></td><td>Release a block back to the heap</td></tr>
+    <tr><td><code>exit / atexit</code></td><td>End the program (<code>EXIT_SUCCESS/FAILURE</code>) / register cleanup</td></tr>
+    <tr><td><code>strtol / strtod</code></td><td>String → number <span class="ok">with error reporting</span> (prefer over <code>atoi</code>)</td></tr>
+    <tr><td><code>qsort / bsearch</code></td><td>Generic sort / binary search (take a comparator)</td></tr>
+    <tr><td><code>rand / srand</code></td><td>Pseudo-random (<b>not</b> for crypto)</td></tr>
+  </table>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li><b>The malloc discipline:</b> check for <code>NULL</code>, <code>free</code> exactly once, and set the pointer to <code>NULL</code> after freeing.</li>
+    <li><code>realloc</code> failure returns <code>NULL</code> but the old block still lives — don't overwrite your only pointer with the result directly, or you leak it.</li>
+    <li><code>atoi("abc")</code> silently returns 0 — you can't tell error from a real 0. Use <code>strtol</code>.</li>
+    <li><code>rand()</code> is predictable; for keys/tokens use OS randomness (<code>getrandom</code> / <code>/dev/urandom</code>).</li>
+  </ul>
+  <div class="sec-note"><b>Memory-safety bug family lives here:</b> use-after-free, double-free, and heap overflow all involve <code>malloc/free</code>. Also avoid <code>system()</code> and trusting <code>getenv()</code> — both are command/enviroment-injection vectors. Prefer <code>exec*</code> with fixed arguments.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">string.h</span><span class="qtext">String &amp; raw-memory operations</span> <span class="tag std">std</span> <span class="tag sec">security</span></summary>
+<div class="ans">
+  <p><b>For:</b> copying, comparing, searching text and raw bytes. Also the historical home of most buffer-overflow CVEs — worth knowing the unsafe ones <i>on purpose</i>.</p>
+  <div class="subh">Functions to know</div>
+  <table>
+    <tr><th>Function</th><th>Does</th></tr>
+    <tr><td><code>strlen</code></td><td>Length up to the <code>\0</code> (walks memory — O(n))</td></tr>
+    <tr><td><code>strcpy / strncpy</code></td><td>Copy string (<code>n</code> = bounded, but see gotcha)</td></tr>
+    <tr><td><code>strcat / strncat</code></td><td>Append string</td></tr>
+    <tr><td><code>strcmp / strncmp</code></td><td>Compare (0 = equal)</td></tr>
+    <tr><td><code>strchr / strstr</code></td><td>Find a char / a substring</td></tr>
+    <tr><td><code>strtok</code></td><td>Split on delimiters (<b>stateful, not thread-safe</b> → <code>strtok_r</code>)</td></tr>
+    <tr><td><code>memcpy / memmove</code></td><td>Copy raw bytes (<code>memmove</code> = safe on overlap)</td></tr>
+    <tr><td><code>memset / memcmp</code></td><td>Fill bytes / compare bytes</td></tr>
+  </table>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li><code>strncpy</code> <b>does not null-terminate</b> if the source fills the buffer — you must add <code>dst[n-1]='\0'</code> yourself. This surprises everyone.</li>
+    <li><code>memcpy</code> on overlapping regions is undefined — use <code>memmove</code> if they can overlap.</li>
+    <li>Off-by-one: buffers need room for the <code>\0</code>. "10-char name" needs <code>char buf[11]</code>.</li>
+  </ul>
+  <div class="sec-note"><b>Buffer overflow ground zero:</b> <code>strcpy</code>, <code>strcat</code>, <code>sprintf</code>, <code>gets</code> write without bounds. This is exactly the mechanism behind stack-smashing (see C Deep-Dive §16). Also: <code>memset</code> to wipe a password may be optimized away — use <code>explicit_bzero</code>/<code>memset_s</code> for secrets.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">assert.h</span><span class="qtext">Debug-time invariant checks</span> <span class="tag std">std</span> <span class="tag gotcha">gotcha</span></summary>
+<div class="ans">
+  <p><b>For:</b> catching "this should never happen" bugs during development. <code>assert(cond)</code> aborts with a message if <code>cond</code> is false.</p>
+  <div class="subh">Functions to know</div>
+  <table>
+    <tr><th>Macro</th><th>Does</th></tr>
+    <tr><td><code>assert(expr)</code></td><td>If <code>expr</code> is false: print file/line and <code>abort()</code></td></tr>
+    <tr><td><code>static_assert</code></td><td>C11 <b>compile-time</b> check (sizes, constants)</td></tr>
+  </table>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li><b>Compiled out when <code>NDEBUG</code> is defined</b> (release builds). So an assert does nothing in production.</li>
+    <li>Never hide <b>side-effects</b> in an assert: <code>assert((fd = open(...)) &gt;= 0)</code> — the <code>open</code> vanishes in release. Keep asserts pure.</li>
+    <li>Great for internal invariants; wrong for validating user input (that must always run).</li>
+  </ul>
+  <div class="sec-note"><b>Security check ≠ assert.</b> Anything that must hold for safety needs a real <code>if</code> + error path, because asserts are disabled in shipped builds.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">math.h</span><span class="qtext">Floating-point math</span> <span class="tag std">std</span> <span class="tag gotcha">needs -lm</span></summary>
+<div class="ans">
+  <p><b>For:</b> square roots, powers, logs, trig, rounding on <code>double</code>s.</p>
+  <div class="subh">Functions to know</div>
+  <table>
+    <tr><th>Function</th><th>Does</th></tr>
+    <tr><td><code>sqrt / cbrt / pow</code></td><td>Root / cube root / <code>x^y</code></td></tr>
+    <tr><td><code>exp / log / log2 / log10</code></td><td>Exponential and logarithms</td></tr>
+    <tr><td><code>sin / cos / tan</code> (+ <code>a-</code>)</td><td>Trigonometry (radians)</td></tr>
+    <tr><td><code>floor / ceil / round / trunc</code></td><td>Rounding modes</td></tr>
+    <tr><td><code>fabs / fmod / hypot</code></td><td>Abs value / remainder / √(x²+y²)</td></tr>
+    <tr><td><code>isnan / isinf</code></td><td>Test for NaN / infinity</td></tr>
+  </table>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li><b>Must link with <code>-lm</code></b>: <code>gcc prog.c -lm</code>. Forgetting it gives "undefined reference to sqrt".</li>
+    <li><code>fabs</code> for floats, <code>abs</code> (from <code>stdlib.h</code>) for ints — don't mix them.</li>
+    <li>Never compare floats with <code>==</code>; use <code>fabs(a-b) &lt; 1e-9</code>. Watch for <code>NaN</code> (which is <code>!=</code> everything, even itself).</li>
+    <li>Constants like <code>M_PI</code> are POSIX, not strict ISO — may need <code>#define _USE_MATH_DEFINES</code> before include on some compilers.</li>
+  </ul>
+</div>
+</details>
+</section>
+
+<!-- 2 TYPES & FILES -->
+<section id="files">
+<h2>2 · System types &amp; low-level files <span class="tag os">POSIX</span></h2>
+<p class="lead">Where C stops being portable and starts talking to the kernel's file layer.</p>
+
+<details>
+<summary><span class="qid">sys/types.h</span><span class="qtext">The typedefs everything else uses</span> <span class="tag os">POSIX</span></summary>
+<div class="ans">
+  <p><b>For:</b> defining the portable data types the syscall headers need. It has <b>no functions</b> — just names for "the right integer type" on this platform.</p>
+  <div class="subh">Types to know</div>
+  <table>
+    <tr><th>Type</th><th>Represents</th></tr>
+    <tr><td><code>pid_t</code></td><td>A process ID (from <code>fork</code>, <code>wait</code>)</td></tr>
+    <tr><td><code>size_t</code></td><td>A size/count — <b>unsigned</b> (from <code>sizeof</code>, <code>malloc</code>)</td></tr>
+    <tr><td><code>ssize_t</code></td><td>A signed size — <code>read/write</code> return it (−1 = error)</td></tr>
+    <tr><td><code>off_t</code></td><td>A file offset (for <code>lseek</code>)</td></tr>
+    <tr><td><code>mode_t</code></td><td>File permission bits</td></tr>
+    <tr><td><code>uid_t / gid_t</code></td><td>User / group ID</td></tr>
+  </table>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li>You rarely include it alone — <code>sys/stat.h</code>, <code>sys/wait.h</code>, <code>unistd.h</code> pull it in — but you use these types constantly.</li>
+    <li>Print them portably by casting: <code>printf("%ld", (long)pid)</code>, or use <code>%zu</code> for <code>size_t</code>.</li>
+  </ul>
+  <div class="sec-note"><b>Unsigned trap:</b> <code>size_t</code> is unsigned, so <code>a - b</code> where <code>b &gt; a</code> wraps to a huge number. Integer-overflow bugs in size math (e.g. <code>malloc(n * size)</code>) are a real exploit class — validate before multiplying.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">sys/stat.h</span><span class="qtext">File metadata: stat(), permissions, mkdir</span> <span class="tag os">POSIX</span> <span class="tag sec">security</span></summary>
+<div class="ans">
+  <p><b>For:</b> asking the OS "what is this file?" — size, type, owner, permissions, timestamps — and setting some of them.</p>
+  <div class="subh">Functions to know</div>
+  <table>
+    <tr><th>Function</th><th>Does</th></tr>
+    <tr><td><code>stat / fstat / lstat</code></td><td>Fill a <code>struct stat</code> from a path / open fd / symlink-itself</td></tr>
+    <tr><td><code>mkdir / mkfifo</code></td><td>Make a directory / named pipe</td></tr>
+    <tr><td><code>chmod / umask</code></td><td>Change permission bits / set default-permission mask</td></tr>
+  </table>
+  <p><b><code>struct stat</code> fields:</b> <code>st_mode</code> (type+perms), <code>st_size</code>, <code>st_uid/st_gid</code>, <code>st_mtime</code>, <code>st_ino</code>.</p>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li>Test type with macros: <code>S_ISREG(st.st_mode)</code> (regular file), <code>S_ISDIR</code>, <code>S_ISLNK</code>.</li>
+    <li><code>stat</code> <b>follows</b> symlinks; <code>lstat</code> reports the link itself — the difference matters for security.</li>
+  </ul>
+  <div class="sec-note"><b>TOCTOU race:</b> checking a file with <code>stat()</code> and then <code>open()</code>-ing it leaves a gap an attacker can exploit by swapping the file/symlink. Safer pattern: <code>open()</code> first, then <code>fstat()</code> the fd you actually hold.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">fcntl.h</span><span class="qtext">The raw open() and fd control</span> <span class="tag os">POSIX</span> <span class="tag sec">security</span></summary>
+<div class="ans">
+  <p><b>For:</b> opening files at the <i>syscall</i> level — returning a raw integer <b>file descriptor</b> (fd), not a <code>FILE*</code>. Pair it with <code>read/write/close</code> from <code>unistd.h</code>.</p>
+  <div class="subh">Functions &amp; flags to know</div>
+  <table>
+    <tr><th>Name</th><th>Does</th></tr>
+    <tr><td><code>open(path, flags, mode)</code></td><td>Open/create a file → returns an fd (−1 on error)</td></tr>
+    <tr><td><code>fcntl(fd, cmd, ...)</code></td><td>Query/modify an fd (flags, locks, close-on-exec)</td></tr>
+    <tr><td><code>O_RDONLY / O_WRONLY / O_RDWR</code></td><td>Access mode</td></tr>
+    <tr><td><code>O_CREAT / O_TRUNC / O_APPEND</code></td><td>Create / truncate / append</td></tr>
+    <tr><td><code>O_EXCL / O_NONBLOCK / O_CLOEXEC</code></td><td>Exclusive-create / non-blocking / auto-close on exec</td></tr>
+  </table>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li>Flags are OR-ed: <code>open("f", O_WRONLY | O_CREAT | O_TRUNC, 0644)</code>. The <code>mode</code> (permissions) only applies when creating.</li>
+    <li>fd vs <code>FILE*</code>: fds are the raw kernel handle (0/1/2 = stdin/out/err); stdio's <code>FILE*</code> wraps one with a buffer.</li>
+  </ul>
+  <div class="sec-note"><b>Safe file creation:</b> <code>O_CREAT | O_EXCL</code> fails if the file already exists — the atomic, race-free way to create files in shared dirs like <code>/tmp</code>, defeating symlink attacks.</div>
+</div>
+</details>
+</section>
+
+<!-- 3 PROCESSES / SIGNALS / TIME -->
+<section id="proc">
+<h2>3 · Processes, signals &amp; time <span class="tag os">POSIX</span></h2>
+<p class="lead">The classic OS-course trio around <code>fork</code>/<code>exec</code> — plus timing. Core OSTEP material.</p>
+
+<details>
+<summary><span class="qid">sys/wait.h</span><span class="qtext">Wait for child processes</span> <span class="tag os">POSIX</span></summary>
+<div class="ans">
+  <p><b>For:</b> a parent process collecting the exit status of children it made with <code>fork()</code>. The third piece of the <code>fork → exec → wait</code> pattern.</p>
+  <div class="subh">Functions &amp; macros to know</div>
+  <table>
+    <tr><th>Name</th><th>Does</th></tr>
+    <tr><td><code>wait(&amp;status)</code></td><td>Block until <b>any</b> child ends</td></tr>
+    <tr><td><code>waitpid(pid, &amp;status, opts)</code></td><td>Wait for a <b>specific</b> child; <code>WNOHANG</code> = don't block</td></tr>
+    <tr><td><code>WIFEXITED(status)</code></td><td>Did the child exit normally?</td></tr>
+    <tr><td><code>WEXITSTATUS(status)</code></td><td>Its <code>return</code>/<code>exit</code> code</td></tr>
+    <tr><td><code>WIFSIGNALED / WTERMSIG</code></td><td>Was it killed by a signal? which one?</td></tr>
+  </table>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li><code>status</code> is a packed int — <b>always</b> read it through the <code>W*</code> macros, never compare it directly.</li>
+    <li><b>Zombies:</b> a finished child that nobody <code>wait</code>ed for stays in the process table. Always reap your children.</li>
+    <li>To reap asynchronously, handle <code>SIGCHLD</code> (see <code>signal.h</code>) and loop <code>waitpid(-1,&amp;s,WNOHANG)</code>.</li>
+  </ul>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">signal.h</span><span class="qtext">Async notifications (Ctrl-C, kill, segfault)</span> <span class="tag os">POSIX</span> <span class="tag sec">security</span></summary>
+<div class="ans">
+  <p><b>For:</b> reacting to asynchronous events the OS delivers to your process — a signal can interrupt you at almost any instruction.</p>
+  <div class="subh">Functions &amp; signals to know</div>
+  <table>
+    <tr><th>Name</th><th>Does</th></tr>
+    <tr><td><code>sigaction</code></td><td>Install a handler <span class="ok">(preferred — portable)</span></td></tr>
+    <tr><td><code>signal</code></td><td>Simpler handler install (fussy semantics)</td></tr>
+    <tr><td><code>kill(pid, sig)</code> / <code>raise(sig)</code></td><td>Send a signal to another / to yourself</td></tr>
+    <tr><td><code>alarm / pause</code></td><td>Schedule <code>SIGALRM</code> / sleep until a signal</td></tr>
+    <tr><td><code>SIGINT / SIGTERM</code></td><td>Ctrl-C / polite "please stop"</td></tr>
+    <tr><td><code>SIGKILL / SIGSTOP</code></td><td>Force kill / pause — <b>cannot be caught</b></td></tr>
+    <tr><td><code>SIGSEGV / SIGCHLD</code></td><td>Bad memory access / a child changed state</td></tr>
+  </table>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li><b>Handlers must be async-signal-safe:</b> only a small whitelist of calls is legal inside one — <b>not</b> <code>printf</code> or <code>malloc</code>. Standard trick: set a <code>volatile sig_atomic_t flag = 1</code> and do the real work back in your main loop.</li>
+    <li><code>SIGKILL</code> and <code>SIGSTOP</code> can't be caught, blocked, or ignored — the kernel's guaranteed off-switch.</li>
+    <li>Prefer <code>sigaction</code> over <code>signal</code> (which has inconsistent re-arming behaviour across systems).</li>
+  </ul>
+  <div class="sec-note"><b>Signal races</b> are a real vulnerability class: a handler that touches shared state mid-update can corrupt it. And catching <code>SIGSEGV</code> is common in crash triage / exploit dev to inspect the faulting address.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">sys/time.h</span><span class="qtext">Wall-clock time &amp; interval timers</span> <span class="tag os">POSIX</span></summary>
+<div class="ans">
+  <p><b>For:</b> measuring elapsed time (the classic OSTEP "how long did this take?" benchmark) and firing periodic timers.</p>
+  <div class="subh">Functions &amp; structs to know</div>
+  <table>
+    <tr><th>Name</th><th>Does</th></tr>
+    <tr><td><code>gettimeofday(&amp;tv, NULL)</code></td><td>Current wall-clock time to microseconds</td></tr>
+    <tr><td><code>struct timeval</code></td><td><code>{ tv_sec, tv_usec }</code> — seconds + microseconds</td></tr>
+    <tr><td><code>setitimer / getitimer</code></td><td>Repeating timer that fires <code>SIGALRM</code></td></tr>
+  </table>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li>Timing pattern: read <code>t0</code>, do work, read <code>t1</code>, diff = <code>(t1.sec−t0.sec)*1e6 + (t1.usec−t0.usec)</code> microseconds.</li>
+    <li><code>gettimeofday</code> is <b>wall-clock</b> — it can jump backward (NTP, DST). For measuring durations, <code>clock_gettime(CLOCK_MONOTONIC, …)</code> (from <code>&lt;time.h&gt;</code>) is more correct; OSTEP uses <code>gettimeofday</code> for simplicity.</li>
+  </ul>
+</div>
+</details>
+</section>
+
+<!-- 4 THREADS & SYNC -->
+<section id="threads">
+<h2>4 · Threads &amp; synchronization <span class="tag os">POSIX</span></h2>
+<p class="lead">The heart of the concurrency unit — shared memory, and the primitives that keep it from corrupting.</p>
+
+<details>
+<summary><span class="qid">pthread.h</span><span class="qtext">POSIX threads, mutexes, condition variables</span> <span class="tag os">POSIX</span> <span class="tag sec">security</span></summary>
+<div class="ans">
+  <p><b>For:</b> running multiple threads in one process (shared heap/globals, separate stacks) and coordinating them safely.</p>
+  <div class="subh">Functions to know</div>
+  <table>
+    <tr><th>Function</th><th>Does</th></tr>
+    <tr><td><code>pthread_create</code></td><td>Start a new thread running a function</td></tr>
+    <tr><td><code>pthread_join</code></td><td>Wait for a thread to finish (and get its return)</td></tr>
+    <tr><td><code>pthread_mutex_lock / _unlock</code></td><td>Enter / leave a critical section</td></tr>
+    <tr><td><code>pthread_mutex_init / _destroy</code></td><td>Set up / tear down a mutex</td></tr>
+    <tr><td><code>pthread_cond_wait</code></td><td>Sleep until signalled (releases the mutex while waiting)</td></tr>
+    <tr><td><code>pthread_cond_signal / _broadcast</code></td><td>Wake one / all waiters</td></tr>
+  </table>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li><b>Compile &amp; link with <code>-pthread</code></b> — not <code>-lpthread</code> alone; the flag also sets needed defines.</li>
+    <li><b>Always wrap <code>cond_wait</code> in a <code>while</code>, not <code>if</code></b> — spurious wakeups happen, and the condition may already be false again.</li>
+    <li>Threads share globals/heap → unprotected writes are a <b>race condition</b> (undefined behaviour). Guard shared state with a mutex.</li>
+    <li>Lock the same mutexes in the same order everywhere, or you'll <b>deadlock</b>. Forgetting <code>join</code>/<code>detach</code> leaks the thread.</li>
+  </ul>
+  <div class="sec-note"><b>Data races = memory corruption + security bugs.</b> TOCTOU (§sys/stat) is the concurrency vuln you'll meet most; correct locking is the fix.</div>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">semaphore.h</span><span class="qtext">Counting semaphores (signal &amp; count)</span> <span class="tag os">POSIX</span></summary>
+<div class="ans">
+  <p><b>For:</b> synchronization by a counter — limiting access to N resources, or signalling between threads (producer/consumer). A different tool from a mutex.</p>
+  <div class="subh">Functions to know</div>
+  <table>
+    <tr><th>Function</th><th>Does</th></tr>
+    <tr><td><code>sem_init(&amp;s, pshared, value)</code></td><td>Create an unnamed semaphore starting at <code>value</code></td></tr>
+    <tr><td><code>sem_wait(&amp;s)</code></td><td>Decrement; <b>block</b> if it's already 0 (the "P" / down)</td></tr>
+    <tr><td><code>sem_post(&amp;s)</code></td><td>Increment; wake a waiter (the "V" / up)</td></tr>
+    <tr><td><code>sem_trywait / sem_destroy</code></td><td>Non-blocking decrement / clean up</td></tr>
+    <tr><td><code>sem_open / sem_unlink</code></td><td>Named semaphores shared <b>across processes</b></td></tr>
+  </table>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li><b>Semaphore vs mutex:</b> a mutex has an <i>owner</i> (only the locker unlocks); a semaphore is just a counter — any thread can <code>post</code>. Use a mutex for mutual exclusion, a semaphore for counting/signalling.</li>
+    <li>Binary semaphore (init 1) looks like a mutex but lacks ownership — don't use it as one for locking.</li>
+    <li>Classic producer/consumer uses two semaphores (<code>empty</code>, <code>full</code>) plus a mutex for the buffer.</li>
+    <li><span class="tag gotcha">note</span> macOS deprecates unnamed <code>sem_init</code> — use named semaphores or run on Linux/WSL.</li>
+  </ul>
+</div>
+</details>
+</section>
+
+<!-- 5 BOOK HELPERS -->
+<section id="book">
+<h2>5 · The two that aren't standard: common.h &amp; mythreads.h <span class="tag book">book</span></h2>
+<p class="lead">These trip people up because you can't <code>man</code> them — they're not system headers. They're local files from your course/book (almost certainly <b>OSTEP</b>). Being able to say that <i>is</i> the answer.</p>
+
+<details>
+<summary><span class="qid">common.h</span><span class="qtext">A project helper header (not standard C)</span> <span class="tag book">book/local</span></summary>
+<div class="ans">
+  <p><b>What it is:</b> a header that lives <b>in your project folder</b> (you include it with quotes: <code>#include "common.h"</code>), not something the compiler ships. There is no universal <code>common.h</code> — its contents are whatever the author put in it.</p>
+  <div class="book-note"><b>In your OS context</b> it's almost certainly OSTEP's <code>common.h</code>, which typically bundles the usual includes and a few small helpers — e.g. a <code>Spin(seconds)</code> busy-wait and a <code>GetTime()</code> wrapper around <code>gettimeofday</code>. <b>Because it varies, open the file and read it</b> — it's short. That habit is the real skill: a quoted include = someone's code you can and should read.</p>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li>If a build fails with "common.h: No such file", it means the header file isn't next to your <code>.c</code> — copy it in or fix the include path (<code>-I</code>).</li>
+    <li>Don't memorise its functions — <b>read them</b>. They're convenience wrappers, not part of C.</li>
+  </ul>
+</div>
+</details>
+
+<details>
+<summary><span class="qid">mythreads.h</span><span class="qtext">Error-checked wrappers around pthreads (book helper)</span> <span class="tag book">book/local</span></summary>
+<div class="ans">
+  <p><b>What it is:</b> another local OSTEP-style header (you may also see it as <code>common_threads.h</code>). It wraps the raw <code>pthread_*</code> and <code>sem_*</code> calls in Capitalized versions that check the return value for you.</p>
+  <div class="f">// idea of what's inside (paraphrased)
+void Pthread_mutex_lock(pthread_mutex_t *m) {
+    int rc = pthread_mutex_lock(m);
+    assert(rc == 0);            // die loudly if it failed
+}</div>
+  <div class="book-note"><b>Why it exists:</b> real pthread code is cluttered with <code>if (rc != 0) handle…</code> after every call. The book hides that so example code stays readable — <code>Pthread_create</code>, <code>Mutex_lock</code>, <code>Cond_wait</code>, <code>Sem_wait</code> etc. all just <i>work or abort</i>. Teaching convenience, <b>not</b> production code.</p>
+  <div class="subh">Common things &amp; gotchas</div>
+  <ul>
+    <li>Capitalized name = the book's checked wrapper; lowercase = the real POSIX function. Learn the lowercase ones — those are what exist outside the book.</li>
+    <li>Same rule as <code>common.h</code>: it's a local file, so <b>open it</b> to see the exact wrappers, and make sure it's in your include path.</li>
+  </ul>
+</div>
+</details>
+</section>
+
+<!-- 6 CHEAT SHEET -->
+<section id="cheat">
+<h2>6 · One-screen cheat-sheet</h2>
+<div class="card">
+<table>
+  <tr><th>Header</th><th>Job</th><th>Link flag</th><th>Must-know</th></tr>
+  <tr><td><code>stdio.h</code></td><td>buffered I/O</td><td>—</td><td><code>printf snprintf fopen fgets fread</code></td></tr>
+  <tr><td><code>stdlib.h</code></td><td>heap, convert, exit</td><td>—</td><td><code>malloc free realloc strtol exit qsort</code></td></tr>
+  <tr><td><code>string.h</code></td><td>strings &amp; bytes</td><td>—</td><td><code>strlen strncpy strcmp memcpy memmove</code></td></tr>
+  <tr><td><code>assert.h</code></td><td>debug invariants</td><td>—</td><td><code>assert</code> (off in release!)</td></tr>
+  <tr><td><code>math.h</code></td><td>float math</td><td><code>-lm</code></td><td><code>sqrt pow log floor fabs isnan</code></td></tr>
+  <tr><td><code>sys/types.h</code></td><td>portable typedefs</td><td>—</td><td><code>pid_t size_t ssize_t off_t</code></td></tr>
+  <tr><td><code>sys/stat.h</code></td><td>file metadata</td><td>—</td><td><code>stat fstat S_ISDIR mkdir chmod</code></td></tr>
+  <tr><td><code>fcntl.h</code></td><td>raw open()/fd</td><td>—</td><td><code>open O_CREAT O_EXCL fcntl</code></td></tr>
+  <tr><td><code>sys/wait.h</code></td><td>reap children</td><td>—</td><td><code>wait waitpid WIFEXITED WEXITSTATUS</code></td></tr>
+  <tr><td><code>signal.h</code></td><td>async events</td><td>—</td><td><code>sigaction kill SIGINT SIGKILL SIGCHLD</code></td></tr>
+  <tr><td><code>sys/time.h</code></td><td>timing</td><td>—</td><td><code>gettimeofday struct timeval setitimer</code></td></tr>
+  <tr><td><code>pthread.h</code></td><td>threads &amp; locks</td><td><code>-pthread</code></td><td><code>pthread_create/_join/_mutex_lock/_cond_wait</code></td></tr>
+  <tr><td><code>semaphore.h</code></td><td>counting sync</td><td><code>-pthread</code></td><td><code>sem_init sem_wait sem_post</code></td></tr>
+  <tr><td><code>common.h</code> <span class="tag book">book</span></td><td>local helpers</td><td>—</td><td>open &amp; read it — not standard</td></tr>
+  <tr><td><code>mythreads.h</code> <span class="tag book">book</span></td><td>pthread wrappers</td><td><code>-pthread</code></td><td>Capitalized = checked wrappers</td></tr>
+</table>
+<div class="key"><b>Two habits worth more than this whole table:</b> (1) <code>man 2 open</code> / <code>man 3 printf</code> when unsure — the manual is authoritative. (2) A <code>"quoted"</code> include is someone's code in your folder — <b>open and read it</b> instead of guessing.</div>
+</div>
+</section>
+
+<footer>
+  Folder: <code>RoadMap/subject-notes</code> · headers reference for your OS/systems code (OSTEP-aligned). Companion to <a href="c-deep-dive.html">C — Deep Dive</a>. POSIX headers assume Linux/WSL — see §0. Kept measured: <code>common.h</code>/<code>mythreads.h</code> contents vary by project, so verify against the actual files.
+</footer>
+</div>
+<script>
+  // Give each library <details> a clean id from its header name, so other pages
+  // can deep-link (e.g. system-commands.html links here as #signal, #fcntl, #pthread).
+  // Mapping: stdio.h->stdio, sys/stat.h->sysstat, sys/wait.h->syswait, sys/time.h->systime, etc.
+  document.querySelectorAll('details').forEach(function(d){
+    var q = d.querySelector('.qid');
+    if(!q) return;
+    d.id = q.textContent.trim().toLowerCase().replace(/\.h$/,'').replace(/[^a-z0-9]/g,'');
+  });
+  function openFromHash(){
+    var h = location.hash.slice(1).toLowerCase();
+    if(!h) return;
+    var el = document.getElementById(h);
+    if(el && el.tagName === 'DETAILS'){
+      el.open = true;
+      el.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  }
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+</script>
+</body>
+</html>

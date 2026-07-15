@@ -6,7 +6,7 @@
 <title>Subject Notes — C · C++ · Python</title>
 <style>
   :root{--bg:#0b0f17;--card:#141d2e;--ink:#e7eefc;--muted:#9fb0cc;--line:#243450;
-    --c:#37e0a6;--cpp:#9b8cff;--py:#ffd166;--prob:#5aa9ff;--dsa:#5ee0c8;--mono:"Cascadia Code",Consolas,monospace;
+    --c:#37e0a6;--cpp:#9b8cff;--py:#ffd166;--prob:#5aa9ff;--dsa:#5ee0c8;--cmd:#79c0ff;--run:#f0a860;--sys:#c792ea;--mono:"Cascadia Code",Consolas,monospace;
     --sans:"Segoe UI",system-ui,Arial,sans-serif}
   *{box-sizing:border-box}
   body{margin:0;background:linear-gradient(160deg,#0b0f17,#0d1322 60%,#0b0f17);
@@ -28,6 +28,9 @@
   .py .bar{background:var(--py)} .py h2{color:var(--py)}
   .prob .bar{background:var(--prob)} .prob h2{color:var(--prob)}
   .dsa .bar{background:var(--dsa)} .dsa h2{color:var(--dsa)}
+  .cmd .bar{background:var(--cmd)} .cmd h2{color:var(--cmd)}
+  .run .bar{background:var(--run)} .run h2{color:var(--run)}
+  .sys .bar{background:var(--sys)} .sys h2{color:var(--sys)}
   footer{margin-top:40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
 </style>
 </head>
@@ -67,6 +70,30 @@
       <h2>DSA &amp; Logical Thinking — Build the Problem-Solver's Brain</h2>
       <p>Not algorithm memorisation — the <em>thinking</em>. The universal method, brute-force&rarr;generate, Big-O, "constraints tell you the algorithm", then ~12 patterns (hashing, two pointers, sliding window, binary search, stack, lists, backtracking, trees, graphs, DP, greedy, bits) — each with its trigger signal, a template, and curated LeetCode problems with click-to-reveal approaches. Plus a full <b>C++ STL syntax reference</b> (vector, map, set, stack, queue, heap, &lt;algorithm&gt;) for actually writing the solutions.</p>
       <div class="meta">21 sections · pattern-based · LeetCode set + STL reference · standalone</div>
+    </a>
+    <a class="card c" href="c-libraries-reference.html">
+      <div class="bar"></div>
+      <h2>C / Systems Headers — Reference</h2>
+      <p>The exact headers your OS/systems code keeps including — <code>stdio</code>, <code>stdlib</code>, <code>string</code>, <code>pthread</code>, <code>semaphore</code>, <code>signal</code>, the <code>sys/*</code> set, <code>fcntl</code>, plus the OSTEP book helpers <code>common.h</code> &amp; <code>mythreads.h</code>. Each one: what it's for, the functions to know, and the gotchas — click-to-expand, with a security/OS lens.</p>
+      <div class="meta">13 headers · click-to-expand · companion to the C deep-dive</div>
+    </a>
+    <a class="card cmd" href="system-commands.html">
+      <div class="bar"></div>
+      <h2>System Commands — Linux ⇄ Windows</h2>
+      <p>Everyday <b>Linux</b> and <b>Windows</b> commands side-by-side (<code>ls</code>/<code>dir</code>, <code>kill</code>/<code>taskkill</code>, <code>grep</code>/<code>findstr</code>…), and — the useful part — each linked to the <b>C library call it runs on</b>: <code>kill</code>&rarr;<code>signal.h</code>, <code>ls</code>&rarr;<code>sys/stat.h</code>, <code>gcc -pthread</code>&rarr;<code>pthread.h</code>. Plus <code>strace</code> to watch the syscalls live.</p>
+      <div class="meta">10 groups · deep-links into the headers reference</div>
+    </a>
+    <a class="card run" href="coding-on-linux.html">
+      <div class="bar"></div>
+      <h2>Writing &amp; Running Code on Linux</h2>
+      <p>The hands-on loop: get a Linux shell (<b>WSL</b> on your Windows laptop), write a file, compile it, run it, fix the errors. Covers <code>gcc</code> flags, editors (nano/vim/VS Code), <code>make</code>, bash scripts, Python, and debugging with <code>gdb</code>/<code>valgrind</code>/<code>strace</code>. Copy-paste commands throughout.</p>
+      <div class="meta">10 sections · write → compile → run · pairs with commands + headers</div>
+    </a>
+    <a class="card sys" href="system-calls.html">
+      <div class="bar"></div>
+      <h2>System Calls — Linux ⇄ Windows</h2>
+      <p>The kernel interface itself: every category of system call with the ones that matter, <b>Linux syscall</b> beside the <b>Windows API</b> equivalent — process (<code>fork/exec/wait</code>), files (<code>open/read/write</code>), memory (<code>mmap/mprotect</code>), signals, threads, IPC, sockets, permissions. Each links to its header; heavy red-team lens (seccomp, direct syscalls, SUID, mprotect).</p>
+      <div class="meta">12 sections · the ~20 must-knows · man 2 for the full list</div>
     </a>
   </div>
 

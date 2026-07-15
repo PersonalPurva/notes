@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System calls — Linux ⇄ Windows · Study Notes</title>
+<style>
+  :root{
+    --bg:#0b0f17; --bg2:#111826; --card:#141d2e; --card2:#172238;
+    --ink:#e7eefc; --muted:#9fb0cc; --line:#243450;
+    --accent:#37e0a6; --accent2:#5aa9ff; --warn:#ffd166; --red:#ff6b81; --book:#c792ea;
+    --mono:"Cascadia Code","Fira Code",Consolas,monospace;
+    --sans:"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0f17,#0d1322 60%,#0b0f17);
+    color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:16px}
+  a{color:var(--accent2)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 90px}
+  header.top{padding:34px 26px;border-radius:18px;
+    background:radial-gradient(900px 300px at 10% -20%,rgba(199,146,234,.18),transparent),
+               radial-gradient(700px 300px at 110% 0%,rgba(90,169,255,.16),transparent),var(--card);
+    border:1px solid var(--line);margin-bottom:22px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--book);text-transform:uppercase}
+  h1{margin:.25em 0 .15em;font-size:30px;line-height:1.2}
+  .sub{color:var(--muted);font-size:15px}
+  .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
+  .chip b{color:var(--book)}
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(11,15,23,.82);
+    backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;
+    padding:10px 12px;margin-bottom:24px;display:flex;flex-wrap:wrap;gap:6px}
+  nav.toc a{font-size:12.5px;text-decoration:none;color:var(--muted);
+    padding:6px 10px;border-radius:8px;border:1px solid transparent}
+  nav.toc a:hover{color:var(--ink);border-color:var(--line);background:var(--bg2)}
+  section{margin:30px 0}
+  h2{font-size:22px;border-left:4px solid var(--book);padding-left:12px;margin-bottom:6px}
+  .lead{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  .subh{font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);margin:14px 0 4px}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:6px;
+    border:1px solid var(--line);color:var(--muted);vertical-align:middle}
+  .tag.sec{color:var(--red);border-color:rgba(255,107,129,.4)}
+  .tag.lib{color:var(--accent);border-color:rgba(55,224,166,.4)}
+  .f{font-family:var(--mono);background:#0a0e16;border:1px solid var(--line);white-space:pre;
+    border-radius:10px;padding:12px 14px;margin:10px 0;color:var(--ink);overflow-x:auto;font-size:13.5px;line-height:1.55}
+  .f .c{color:var(--muted)} .f .p{color:var(--book)} .f .o{color:var(--accent)}
+  .key{background:linear-gradient(0deg,rgba(199,146,234,.08),transparent);border-left:3px solid var(--book);
+    padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;color:var(--ink)}
+  .key b{color:var(--book)}
+  .sec-note{background:rgba(255,107,129,.07);border-left:3px solid var(--red);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+  .sec-note b{color:var(--red)}
+  code{font-family:var(--mono);background:var(--bg2);padding:1px 6px;border-radius:5px;font-size:.92em;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);color:var(--book);font-family:var(--mono);font-size:11.5px;letter-spacing:.5px}
+  td code{white-space:nowrap}
+  .lib-link{font-family:var(--mono);font-size:12px;white-space:nowrap}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .small{font-size:13px;color:var(--muted)}
+  .ok{color:var(--accent)} .blue{color:var(--accent2)} .y{color:var(--warn)} .r{color:var(--red)} .pur{color:var(--book)}
+  .backlink{display:inline-block;margin-bottom:16px;font-family:var(--mono);font-size:12px;color:var(--muted);text-decoration:none}
+  .backlink:hover{color:var(--book)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a class="backlink" href="index.html">← subject notes</a>
+
+<header class="top">
+  <div class="kicker">Systems · Kernel Interface</div>
+  <h1>System calls — Linux ⇄ Windows</h1>
+  <p class="sub">Every category of system call, the important ones in each, and the <b>Windows equivalent</b> beside the <b>Linux</b> one — plus the C wrapper/header each maps to. A syscall is the <b>only</b> door from your program into the kernel; this is the full door map. Companion to the <a href="c-libraries-reference.html">headers</a>, <a href="system-commands.html">commands</a> and <a href="coding-on-linux.html">running-code</a> pages.</p>
+  <div class="meta">
+    <span class="chip">Linux <b>⇄</b> Windows</span>
+    <span class="chip">grouped by <b>job</b></span>
+    <span class="chip">each → its <b class="ok">header</b></span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#what">0. What a syscall is</a>
+  <a href="#proc">1. Process control</a>
+  <a href="#file">2. Files</a>
+  <a href="#dir">3. Dirs &amp; FS</a>
+  <a href="#mem">4. Memory</a>
+  <a href="#sig">5. Signals</a>
+  <a href="#thread">6. Threads &amp; sync</a>
+  <a href="#ipc">7. IPC</a>
+  <a href="#net">8. Sockets</a>
+  <a href="#info">9. Info &amp; time</a>
+  <a href="#perm">10. Permissions</a>
+  <a href="#explore">11. See them live</a>
+  <a href="#cheat">12. Cheat-sheet</a>
+</nav>
+
+<!-- 0 WHAT -->
+<section id="what">
+<h2>0 · What a system call actually is</h2>
+<p class="lead">The foundation — and the difference between Linux and Windows that matters for security.</p>
+<div class="card">
+  <p>Your program runs in <b>user mode</b> and cannot touch hardware, memory of others, or disk directly. To do anything real it asks the kernel through a <b>system call</b>: a controlled trap that switches the CPU to <b>kernel mode (ring 0)</b>, runs the kernel's code, and returns. It's the one guarded doorway — see the user/kernel split in <a href="how-operating-systems-work.html">How OSes Work</a>… or your <a href="c-deep-dive.html">C notes §13</a>.</p>
+  <div class="subh">The mechanism (x86-64 Linux)</div>
+  <div class="f"><span class="c">// a syscall is: put a NUMBER in a register, put args in others, run one instruction</span>
+rax = 1            <span class="c"># syscall number (1 = write)</span>
+rdi = 1            <span class="c"># arg1: fd (1 = stdout)</span>
+rsi = buffer       <span class="c"># arg2: pointer to data</span>
+rdx = length       <span class="c"># arg3: how many bytes</span>
+<span class="p">syscall</span>            <span class="c"># the trap instruction → kernel takes over</span></div>
+  <p>Numbers are fixed per architecture. A tiny sample of the x86-64 table:</p>
+  <table>
+    <tr><th>#</th><th>Name</th><th>#</th><th>Name</th><th>#</th><th>Name</th></tr>
+    <tr><td>0</td><td><code>read</code></td><td>9</td><td><code>mmap</code></td><td>59</td><td><code>execve</code></td></tr>
+    <tr><td>1</td><td><code>write</code></td><td>12</td><td><code>brk</code></td><td>60</td><td><code>exit</code></td></tr>
+    <tr><td>2</td><td><code>open</code></td><td>41</td><td><code>socket</code></td><td>61</td><td><code>wait4</code></td></tr>
+    <tr><td>3</td><td><code>close</code></td><td>57</td><td><code>fork</code></td><td>62</td><td><code>kill</code></td></tr>
+  </table>
+  <p class="small">You almost never write this by hand — the C library (<a href="c-libraries-reference.html">libc</a>) gives you a friendly wrapper (<code>write()</code>) that sets the registers and traps for you. <code>man 2 write</code> = the syscall, <code>man 3 printf</code> = the library function on top of it.</p>
+  <div class="key"><b>Linux vs Windows — the key distinction:</b> on Linux the syscall interface is <b>stable and documented</b> (<code>read</code> is always #0 on x86-64). On Windows the stable, documented interface is the <b>Win32 API</b> (<code>kernel32.dll</code> etc.); the real syscalls live in <code>ntdll.dll</code> as <code>Nt*/Zw*</code> functions and their numbers <b>change between Windows versions</b> — so you're expected to call the API, not the syscall.</div>
+  <div class="sec-note"><b>Why attackers care:</b> EDR/AV often hook the user-mode API wrappers (<code>ntdll</code>). Malware uses <b>direct syscalls</b> (invoking the <code>syscall</code> instruction itself) to bypass those hooks. On Linux, <b>seccomp</b> filters which syscalls a process may make — a core sandboxing defence. The syscall boundary is a real battleground.</div>
+  <p class="small"><b>On "all":</b> Linux has ~350+ syscalls; most are rare variants. This page covers <b>every category</b> and the calls that appear in real code and your OS course. For the exhaustive numbered list: <code>man 2 syscalls</code>.</p>
+</div>
+</section>
+
+<!-- 1 PROCESS -->
+<section id="proc">
+<h2>1 · Process control</h2>
+<p class="lead">Creating, running, ending, and waiting on processes — the <code>fork/exec/wait</code> core of your OS course. Header: <a href="c-libraries-reference.html#syswait">sys/wait.h</a>, <code>&lt;unistd.h&gt;</code>.</p>
+<table>
+  <tr><th>Linux syscall</th><th>Windows (Win32)</th><th>What it does</th></tr>
+  <tr><td><code>fork()</code></td><td>≈ part of <code>CreateProcess</code></td><td>Clone the current process into a child</td></tr>
+  <tr><td><code>execve()</code></td><td><code>CreateProcess</code></td><td>Replace this process's image with a new program</td></tr>
+  <tr><td><code>wait() / waitpid()</code></td><td><code>WaitForSingleObject</code></td><td>Block until a child ends; collect its status → <a class="lib-link" href="c-libraries-reference.html#syswait">sys/wait.h</a></td></tr>
+  <tr><td><code>exit() / _exit()</code></td><td><code>ExitProcess</code></td><td>Terminate the process with a code</td></tr>
+  <tr><td><code>getpid() / getppid()</code></td><td><code>GetCurrentProcessId</code></td><td>Own / parent process ID (<a class="lib-link" href="c-libraries-reference.html#systypes">pid_t</a>)</td></tr>
+  <tr><td><code>kill(pid, sig)</code></td><td><code>TerminateProcess</code></td><td>Send a signal to a process → <a class="lib-link" href="c-libraries-reference.html#signal">signal.h</a></td></tr>
+  <tr><td><code>clone()</code></td><td><code>CreateThread</code> / <code>CreateProcess</code></td><td>Low-level create (threads &amp; processes share it on Linux)</td></tr>
+  <tr><td><code>nice() / setpriority()</code></td><td><code>SetPriorityClass</code></td><td>Change scheduling priority</td></tr>
+</table>
+<div class="key"><b>Windows has no real <code>fork()</code>.</b> Linux splits "make a copy" (<code>fork</code>) and "load a program" (<code>exec</code>) into two calls; Windows fuses them into one <code>CreateProcess</code> that makes a new process running a named program. That single difference shapes a lot of each OS's design.</div>
+</section>
+
+<!-- 2 FILES -->
+<section id="file">
+<h2>2 · File operations</h2>
+<p class="lead">The raw file-descriptor layer (not buffered <code>FILE*</code>). Header: <a href="c-libraries-reference.html#fcntl">fcntl.h</a> + <code>&lt;unistd.h&gt;</code>.</p>
+<table>
+  <tr><th>Linux syscall</th><th>Windows (Win32)</th><th>What it does</th></tr>
+  <tr><td><code>open()</code></td><td><code>CreateFile</code></td><td>Open/create a file → an fd → <a class="lib-link" href="c-libraries-reference.html#fcntl">fcntl.h</a></td></tr>
+  <tr><td><code>read()</code></td><td><code>ReadFile</code></td><td>Read bytes from an fd</td></tr>
+  <tr><td><code>write()</code></td><td><code>WriteFile</code></td><td>Write bytes to an fd</td></tr>
+  <tr><td><code>close()</code></td><td><code>CloseHandle</code></td><td>Release an fd</td></tr>
+  <tr><td><code>lseek()</code></td><td><code>SetFilePointer</code></td><td>Move the read/write position</td></tr>
+  <tr><td><code>stat() / fstat()</code></td><td><code>GetFileAttributesEx</code></td><td>File metadata → <a class="lib-link" href="c-libraries-reference.html#sysstat">sys/stat.h</a></td></tr>
+  <tr><td><code>unlink()</code></td><td><code>DeleteFile</code></td><td>Delete a file (remove a name)</td></tr>
+  <tr><td><code>rename()</code></td><td><code>MoveFile</code></td><td>Move / rename</td></tr>
+  <tr><td><code>dup() / dup2()</code></td><td><code>DuplicateHandle</code></td><td>Copy an fd (how shells do redirection)</td></tr>
+  <tr><td><code>fcntl() / ioctl()</code></td><td><code>DeviceIoControl</code></td><td>Misc control over fds / devices</td></tr>
+</table>
+<div class="sec-note"><b>fd = handle:</b> a Linux <b>file descriptor</b> (small int) and a Windows <b>HANDLE</b> are the same idea — an opaque ticket to a kernel object. <code>dup2</code> redirecting fd 1 (stdout) is exactly how <code>./prog &gt; out.txt</code> works. Race-free creation with <code>O_CREAT|O_EXCL</code> defeats symlink attacks — see <a href="c-libraries-reference.html#fcntl">fcntl.h</a>.</div>
+</section>
+
+<!-- 3 DIR -->
+<section id="dir">
+<h2>3 · Directories &amp; filesystem</h2>
+<table>
+  <tr><th>Linux syscall</th><th>Windows (Win32)</th><th>What it does</th></tr>
+  <tr><td><code>mkdir() / rmdir()</code></td><td><code>CreateDirectory / RemoveDirectory</code></td><td>Make / remove a directory → <a class="lib-link" href="c-libraries-reference.html#sysstat">sys/stat.h</a></td></tr>
+  <tr><td><code>chdir() / getcwd()</code></td><td><code>SetCurrentDirectory / GetCurrentDirectory</code></td><td>Change / read working directory</td></tr>
+  <tr><td><code>getdents()</code></td><td><code>FindFirstFile / FindNextFile</code></td><td>List directory entries (what <code>ls</code> uses)</td></tr>
+  <tr><td><code>link() / symlink()</code></td><td><code>CreateHardLink / CreateSymbolicLink</code></td><td>Hard / symbolic link</td></tr>
+  <tr><td><code>mount() / umount()</code></td><td>—</td><td>Attach / detach a filesystem</td></tr>
+  <tr><td><code>chroot()</code></td><td>—</td><td>Change the apparent root dir (sandbox primitive)</td></tr>
+</table>
+</section>
+
+<!-- 4 MEMORY -->
+<section id="mem">
+<h2>4 · Memory management</h2>
+<p class="lead">What <a href="c-libraries-reference.html#stdlib">malloc</a> secretly calls underneath. Ties to virtual memory (C notes §14).</p>
+<table>
+  <tr><th>Linux syscall</th><th>Windows (Win32)</th><th>What it does</th></tr>
+  <tr><td><code>brk() / sbrk()</code></td><td><code>HeapAlloc</code> (heap mgr)</td><td>Grow/shrink the heap — the old way <code>malloc</code> got memory</td></tr>
+  <tr><td><code>mmap()</code></td><td><code>VirtualAlloc</code> / <code>MapViewOfFile</code></td><td>Map memory/files into the address space (modern <code>malloc</code>, big allocs)</td></tr>
+  <tr><td><code>munmap()</code></td><td><code>VirtualFree</code></td><td>Unmap a region</td></tr>
+  <tr><td><code>mprotect()</code></td><td><code>VirtualProtect</code></td><td>Change page permissions (read/write/execute)</td></tr>
+</table>
+<div class="sec-note"><b>Exploit-dev hot spot:</b> <code>mprotect</code>/<code>VirtualProtect</code> flipping a page to <b>executable</b> is how shellcode gets run and how DEP/NX is bypassed (e.g. ROP calling <code>VirtualProtect</code>). <code>mmap</code> with <code>PROT_EXEC</code> is a red flag EDR watches for.</div>
+</section>
+
+<!-- 5 SIGNALS -->
+<section id="sig">
+<h2>5 · Signals &amp; exceptions</h2>
+<p class="lead">Asynchronous notifications. Header: <a href="c-libraries-reference.html#signal">signal.h</a>. Windows uses a different model (structured exceptions), so these don't map cleanly.</p>
+<table>
+  <tr><th>Linux syscall</th><th>Windows analogue</th><th>What it does</th></tr>
+  <tr><td><code>signal() / sigaction()</code></td><td><code>SetUnhandledExceptionFilter</code> / SEH</td><td>Install a handler for a signal → <a class="lib-link" href="c-libraries-reference.html#signal">signal.h</a></td></tr>
+  <tr><td><code>kill() / raise()</code></td><td><code>RaiseException</code> / <code>GenerateConsoleCtrlEvent</code></td><td>Send a signal to another / self</td></tr>
+  <tr><td><code>sigprocmask()</code></td><td>—</td><td>Block / unblock signals</td></tr>
+  <tr><td><code>alarm() / setitimer()</code></td><td><code>SetTimer</code> / waitable timers</td><td>Schedule a <code>SIGALRM</code> → <a class="lib-link" href="c-libraries-reference.html#systime">sys/time.h</a></td></tr>
+  <tr><td><code>pause()</code></td><td><code>WaitForSingleObject</code></td><td>Sleep until a signal arrives</td></tr>
+</table>
+<div class="key">Signals ↔ keyboard: <code>Ctrl-C</code> sends <code>SIGINT</code>, a bad pointer raises <code>SIGSEGV</code>. Handlers must be async-signal-safe (no <code>printf</code>/<code>malloc</code>) — see the <a href="c-libraries-reference.html#signal">signal.h</a> gotchas and the <a href="system-commands.html#signals">signals table</a> in commands.</div>
+</section>
+
+<!-- 6 THREADS -->
+<section id="thread">
+<h2>6 · Threads &amp; synchronization</h2>
+<p class="lead">Threads share one address space. On Linux the <code>pthread</code> library sits on <code>clone</code> + <code>futex</code>. Header: <a href="c-libraries-reference.html#pthread">pthread.h</a>, <a href="c-libraries-reference.html#semaphore">semaphore.h</a>.</p>
+<table>
+  <tr><th>Linux (pthread → syscall)</th><th>Windows (Win32)</th><th>What it does</th></tr>
+  <tr><td><code>pthread_create</code> → <code>clone()</code></td><td><code>CreateThread</code></td><td>Start a new thread</td></tr>
+  <tr><td><code>pthread_join</code></td><td><code>WaitForSingleObject</code></td><td>Wait for a thread to finish</td></tr>
+  <tr><td><code>pthread_mutex_*</code> → <code>futex()</code></td><td><code>CreateMutex</code> / <code>CRITICAL_SECTION</code></td><td>Mutual exclusion lock</td></tr>
+  <tr><td><code>sem_* </code> → <code>futex()</code></td><td><code>CreateSemaphore</code></td><td>Counting semaphore → <a class="lib-link" href="c-libraries-reference.html#semaphore">semaphore.h</a></td></tr>
+  <tr><td><code>pthread_cond_*</code></td><td>Condition variables</td><td>Wait/signal on a condition</td></tr>
+</table>
+<div class="key"><b><code>futex</code></b> ("fast userspace mutex") is the clever Linux primitive under almost all locking: it stays in user space when uncontended (fast) and only traps into the kernel to sleep/wake when threads actually collide.</div>
+</section>
+
+<!-- 7 IPC -->
+<section id="ipc">
+<h2>7 · Inter-process communication (IPC)</h2>
+<p class="lead">How separate processes talk — pipes, shared memory, message queues.</p>
+<table>
+  <tr><th>Linux syscall</th><th>Windows (Win32)</th><th>What it does</th></tr>
+  <tr><td><code>pipe()</code></td><td><code>CreatePipe</code></td><td>One-way byte channel (the <code>|</code> in the shell)</td></tr>
+  <tr><td><code>mkfifo()</code></td><td>Named pipes</td><td>A pipe with a filesystem name</td></tr>
+  <tr><td><code>shmget/shmat</code> / <code>mmap</code></td><td><code>CreateFileMapping</code></td><td>Shared memory between processes (fastest IPC)</td></tr>
+  <tr><td><code>msgget/msgsnd/msgrcv</code></td><td>Mailslots / queues</td><td>Message queues</td></tr>
+  <tr><td><code>semget/semop</code></td><td><code>CreateSemaphore</code></td><td>System-V semaphores for coordination</td></tr>
+  <tr><td><code>socketpair()</code></td><td>Local sockets</td><td>A two-way channel between related processes</td></tr>
+</table>
+<p class="small">The <code>|</code> pipe you use in the shell (<code>ls | grep x</code>) is literally <code>pipe()</code> + <code>fork()</code> + <code>dup2()</code> wiring one process's stdout into another's stdin.</p>
+</section>
+
+<!-- 8 SOCKETS -->
+<section id="net">
+<h2>8 · Networking (sockets)</h2>
+<p class="lead">The network layer below your <a href="../websites/networking/how-the-internet-works.html">How the Internet Works</a> page. Good news: Windows <b>Winsock</b> copied the BSD socket names, so they're nearly identical.</p>
+<table>
+  <tr><th>Linux syscall</th><th>Windows (Winsock)</th><th>What it does</th></tr>
+  <tr><td><code>socket()</code></td><td><code>socket()</code></td><td>Create a communication endpoint (an fd)</td></tr>
+  <tr><td><code>bind()</code></td><td><code>bind()</code></td><td>Attach a socket to an address/port</td></tr>
+  <tr><td><code>listen() / accept()</code></td><td><code>listen() / accept()</code></td><td>Server: wait for and accept connections</td></tr>
+  <tr><td><code>connect()</code></td><td><code>connect()</code></td><td>Client: open a connection</td></tr>
+  <tr><td><code>send() / recv()</code></td><td><code>send() / recv()</code></td><td>Transfer data</td></tr>
+  <tr><td><code>setsockopt()</code></td><td><code>setsockopt()</code></td><td>Tune socket options</td></tr>
+</table>
+<div class="sec-note"><b>This is the shape of every network tool</b> you'll write or exploit — a reverse shell, a port scanner, a C2 client all use exactly this sequence. On Windows you must call <code>WSAStartup()</code> first; on Linux a socket is just another fd you can <code>read/write</code>.</div>
+</section>
+
+<!-- 9 INFO -->
+<section id="info">
+<h2>9 · System info &amp; time</h2>
+<table>
+  <tr><th>Linux syscall</th><th>Windows (Win32)</th><th>What it does</th></tr>
+  <tr><td><code>uname()</code></td><td><code>GetVersionEx</code> / <code>GetComputerName</code></td><td>OS / kernel / host info</td></tr>
+  <tr><td><code>gettimeofday() / clock_gettime()</code></td><td><code>GetSystemTime</code> / <code>QueryPerformanceCounter</code></td><td>Current / high-res time → <a class="lib-link" href="c-libraries-reference.html#systime">sys/time.h</a></td></tr>
+  <tr><td><code>nanosleep()</code></td><td><code>Sleep</code></td><td>Pause for a duration</td></tr>
+  <tr><td><code>sysinfo()</code></td><td><code>GlobalMemoryStatusEx</code></td><td>Memory / load info</td></tr>
+  <tr><td><code>getrandom()</code></td><td><code>BCryptGenRandom</code></td><td>Cryptographically secure random bytes</td></tr>
+</table>
+<div class="sec-note"><b>For keys/tokens use <code>getrandom()</code></b> (or <code>/dev/urandom</code>), never <a href="c-libraries-reference.html#stdlib">stdlib</a>'s <code>rand()</code> — that's predictable and has broken real crypto.</div>
+</section>
+
+<!-- 10 PERMS -->
+<section id="perm">
+<h2>10 · Permissions &amp; identity</h2>
+<p class="lead">The privilege model — heavily security-relevant. Types from <a href="c-libraries-reference.html#systypes">sys/types.h</a>.</p>
+<table>
+  <tr><th>Linux syscall</th><th>Windows analogue</th><th>What it does</th></tr>
+  <tr><td><code>getuid() / geteuid()</code></td><td><code>GetTokenInformation</code></td><td>Real / effective user ID</td></tr>
+  <tr><td><code>setuid() / setgid()</code></td><td><code>ImpersonateLoggedOnUser</code></td><td>Drop or change privileges</td></tr>
+  <tr><td><code>chmod() / chown()</code></td><td><code>SetSecurityInfo</code> (ACLs)</td><td>Change permissions / owner → <a class="lib-link" href="c-libraries-reference.html#sysstat">sys/stat.h</a></td></tr>
+  <tr><td><code>access()</code></td><td><code>AccessCheck</code></td><td>Test whether you may access a file</td></tr>
+  <tr><td><code>umask()</code></td><td>—</td><td>Default-permission mask for new files</td></tr>
+  <tr><td><code>capset()</code> / capabilities</td><td><code>AdjustTokenPrivileges</code></td><td>Fine-grained privilege bits</td></tr>
+  <tr><td><code>seccomp()</code></td><td>—</td><td>Restrict which syscalls a process may make (sandbox)</td></tr>
+</table>
+<div class="sec-note"><b>Privilege escalation lives here.</b> A <b>SUID</b> binary runs with its owner's (often root's) privileges via the <code>setuid</code> model — misused SUID programs are a top local-privesc path. <code>access()</code>-then-<code>open()</code> is the classic TOCTOU race. On Windows the parallel is token/privilege abuse (<code>SeDebugPrivilege</code>, impersonation).</div>
+</section>
+
+<!-- 11 EXPLORE -->
+<section id="explore">
+<h2>11 · Watch them happen — the tools</h2>
+<div class="card">
+  <table>
+    <tr><th>Command</th><th>Shows</th></tr>
+    <tr><td><code>strace ./prog</code></td><td>Every syscall the program makes, live (Linux)</td></tr>
+    <tr><td><code>ltrace ./prog</code></td><td>Every library call (the wrappers on top)</td></tr>
+    <tr><td><code>man 2 &lt;name&gt;</code></td><td>The authoritative page for a syscall</td></tr>
+    <tr><td><code>man 2 syscalls</code></td><td>The full list of every syscall</td></tr>
+    <tr><td>Windows: <b>API Monitor</b>, <b>Process Monitor</b></td><td>Trace Win32/native calls a process makes</td></tr>
+  </table>
+  <div class="key"><b>Do this to make it real:</b> <code>strace -c ./a.out</code> on an OSTEP program prints a count of every syscall it made — you'll see <code>read</code>, <code>write</code>, <code>openat</code>, <code>mmap</code>, <code>clone</code>, <code>wait4</code> from the tables above, in your own program. See the <a href="coding-on-linux.html#debug">running-code page §8</a>.</div>
+</div>
+</section>
+
+<!-- 12 CHEAT -->
+<section id="cheat">
+<h2>12 · The ~20 you must actually know</h2>
+<div class="card">
+<table>
+  <tr><th>Category</th><th>The must-know calls</th></tr>
+  <tr><td>Process</td><td><code>fork</code> · <code>execve</code> · <code>wait</code> · <code>exit</code> · <code>getpid</code> · <code>kill</code></td></tr>
+  <tr><td>File</td><td><code>open</code> · <code>read</code> · <code>write</code> · <code>close</code> · <code>lseek</code> · <code>stat</code></td></tr>
+  <tr><td>Memory</td><td><code>mmap</code> · <code>munmap</code> · <code>mprotect</code> · <code>brk</code></td></tr>
+  <tr><td>Signals</td><td><code>sigaction</code> · <code>kill</code></td></tr>
+  <tr><td>IPC / net</td><td><code>pipe</code> · <code>dup2</code> · <code>socket</code> · <code>connect</code></td></tr>
+</table>
+<div class="key"><b>The through-line:</b> everything a program does that touches the outside world is one of these calls. Commands run them (<a href="system-commands.html">commands page</a>), libc wraps them (<a href="c-libraries-reference.html">headers page</a>), and you can watch them with <code>strace</code>. Learn these 20 and the kernel interface stops being a mystery.</div>
+</div>
+</section>
+
+<footer>
+  Folder: <code>RoadMap/subject-notes</code> · the kernel-interface map, cross-linked to the <a href="c-libraries-reference.html">headers</a>, <a href="system-commands.html">commands</a> and <a href="coding-on-linux.html">running-code</a> pages. Covers every category + the calls that matter; full numbered list via <code>man 2 syscalls</code>. Windows mappings are the closest documented equivalent, not exact twins — the two kernels differ by design.
+</footer>
+</div>
+</body>
+</html>
